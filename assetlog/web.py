@@ -33,7 +33,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import AfterValidator, BaseModel, Field, model_validator
 from starlette.concurrency import run_in_threadpool
 
-from . import classes, cloud, config, db, dcmodel, gold, infer, metrics, payers, principal, setup
+from . import classes, cloud, compare, config, db, dcmodel, gold, infer, metrics, payers, principal, setup
 from .__main__ import today
 
 log = logging.getLogger(__name__)
@@ -413,6 +413,32 @@ def save_fire_plan(plan: dict):
         raise HTTPException(413, "plan too large")
     cloud._write(FIRE, plan)
     return {"saved": True}
+
+
+_compare_lock = threading.Lock()  # one build at a time: a caller that waited takes the cache it wrote
+
+
+@app.get("/api/compare")
+def compare_inputs():
+    """보유 탭 '다른 종목과 비교' (compare.py): total-return indexes and the user's US buys and sells. Built once a day;
+    the first call after 07:00 KST waits for the brokers (the very first one about a minute)."""
+    with _compare_lock:
+        try:
+            return compare.build(config.load())
+        except RuntimeError as e:  # no KIS keys: the card says so (and the phone copy gets the same answer)
+            return {"error": str(e)}
+
+
+@app.post("/api/compare")
+def save_compare(body: dict):
+    """The symbols to compare against, besides the user's own (compare.extra)."""
+    symbols = body.get("extra")
+    if not isinstance(symbols, list) or not all(isinstance(s, str) and len(s) <= 12 for s in symbols):
+        raise HTTPException(400, "extra must be a list of symbols")
+    try:
+        return {"extra": compare.save_extra(symbols)}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.post("/api/gold")

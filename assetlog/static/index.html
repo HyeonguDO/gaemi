@@ -128,6 +128,17 @@ table.ytable { width: 100%; border-collapse: collapse; }
 
 /* holdings pie */
 .pie-wrap { position: relative; height: 200px; margin-top: 6px; }
+.cmp-lab { margin-top: 14px; font-size: 12.5px; font-weight: 600; color: var(--sub); }
+.cmp-lab + .chips { margin-top: 6px; }
+.cmp-list { list-style: none; margin-top: 14px; }
+.cmp-list li { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 10px; padding: 7px 0; font-size: 13.5px; }
+.cmp-list i { width: 10px; height: 10px; border-radius: 3px; }
+.cmp-list .nm { min-width: 0; font-weight: 600; }
+.cmp-list small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.cmp-list b { font-weight: 800; text-align: right; }
+.cmp-extra { display: flex; gap: 8px; align-items: flex-end; margin-top: 14px; }
+.cmp-extra label { flex: 1; font-size: 12.5px; color: var(--sub); }
+.cmp-extra .btn { width: auto; flex: none; height: 48px; padding: 0 16px; }
 .readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 18px; margin-top: 12px; font-size: 12.5px; color: var(--sub); }
 .readout + .chart-box { margin-top: 6px; }
 .readout .t { font-weight: 700; color: var(--text); }
@@ -940,8 +951,9 @@ function renderHoldings() {
         ? `<br>잔고를 못 읽은 계좌는 빠져 있어요: ${missing.map(esc).join(', ')}` : ''}</p>` : ''}
       <ul class="pie-legend">${rows.map(a => `<li><i style="background:var(--${a.key})"></i><span class="nm">${esc(a.name)}</span>
         <b class="num">${pct(a.total_krw / total, false)}</b><span class="sub num">${won(a.total_krw)}</span></li>`).join('')}</ul>` : '<p class="hint">평가액이 있는 계좌가 아직 없어요.</p>'}
-    </article>` + accts.map(holdingCard).join('');
+    </article><article class="card" id="cmp-card"></article>` + accts.map(holdingCard).join('');
   if (pie.length) drawPie(pie, total);
+  renderCompare();
 }
 
 const CLASS_SLOT = { '주식': 1, '현금·예금': 2, '금': 3, '코인': 5, '채권': 6 };  // 금 gets the amber slot
@@ -989,6 +1001,172 @@ function drawPie(pie, total) {
     options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
       plugins: { tooltip: { callbacks: { label: x => pct(x.parsed / total, false), footer: xs => won(xs[0].parsed) } } } } });
 }
+
+// 다른 종목과 비교 (GET /api/compare, compare.py). Each symbol comes as an after-tax total-return index (distributions
+// reinvested after 15% withholding) on one date axis, with the user's US buys (+$) and sells (-$) by day. '내 매수 기준'
+// puts the very same dollars, on the same days, into each line: the user's own symbols each get their own flows, every
+// symbol compared gets all of them, so the lines differ only in what was bought. '한 번에' starts every symbol together
+// 1-5 years ago. Dollars throughout: the exchange rate would move every line alike.
+const CMP_YEARS = [1, 3, 5];
+function cmpPrefs(c) {
+  const saved = state.cmp ??= (() => { try { return JSON.parse(localStorage.getItem('cmp')) || {}; } catch { return {}; } })();
+  const have = Object.keys(c.tr), bought = {};
+  for (const [, sym, usd] of c.flows) if (usd > 0 && have.includes(sym)) bought[sym] = (bought[sym] || 0) + usd;
+  const held = new Set((state.holdings?.accounts || []).flatMap(a => a.positions.map(p => p.symbol)));
+  const mineAll = Object.keys(bought).sort((a, b) => held.has(b) - held.has(a) || bought[b] - bought[a]);
+  const keep = (xs, ok) => (xs || []).filter(x => ok.includes(x));
+  const mine = keep(saved.mine, mineAll), vs = keep(saved.vs, have), picks = keep(saved.picks, have);
+  const heldMine = mineAll.filter(x => held.has(x)), extra = c.extra.filter(x => have.includes(x));
+  return { mode: saved.mode === 'lump' || !mineAll.length ? 'lump' : 'mine', years: CMP_YEARS.includes(saved.years) ? saved.years : 3,
+    mineAll, have,  // nothing chosen yet (or what was is gone): every US holding against the first extra symbol
+    mine: mine.length ? mine : heldMine.length ? heldMine : mineAll.slice(0, 1),
+    vs: saved.vs ? vs : extra.slice(0, 1), picks: picks.length ? picks : extra };
+}
+function cmpSave(p) {
+  state.cmp = { mode: p.mode, years: p.years, mine: p.mine, vs: p.vs, picks: p.picks };
+  try { localStorage.setItem('cmp', JSON.stringify(state.cmp)); } catch {}
+}
+async function loadCompare() {
+  if (state.compareBusy) return;
+  state.compareBusy = true;
+  try { state.compare = await api('/api/compare'); } catch (e) { state.compare = { error: e.message }; }
+  state.compareBusy = false;
+  renderCompare();
+}
+// One line: dollars into `sym` on the given days ([[day index, usd]]). On its own, a sale takes out its dollars' worth
+// of shares, no more than held (shares bought before the 5 years of history aren't there to sell), and records the
+// share of the holding it sold in frac. Mirroring the user's symbol (`sold` = that run's frac), a sale sells the same
+// share instead: a line sells what the user sold, never shares the user's other buys paid for. val: worth plus what
+// sales took out; cost: what went in; a buy on a day `sym` had no price yet (before its listing) goes to missed.
+function cmpSim(c, sym, flows, sold) {
+  const tr = c.tr[sym], n = c.dates.length, val = Array(n).fill(0), cost = Array(n).fill(0), frac = [];
+  let units = 0, buys = 0, sells = 0, k = 0, last = null, missed = 0;
+  for (let i = 0; i < n; i++) {
+    last = tr[i] ?? last;
+    for (; k < flows.length && flows[k][0] === i; k++) {
+      const usd = flows[k][1];
+      if (usd > 0) {
+        if (last == null) missed += usd; else { units += usd / last; buys += usd; }
+      } else {
+        const u = sold ? units * sold[k] : last == null ? 0 : Math.min(units, -usd / last);
+        frac[k] = units ? u / units : 0; units -= u; sells += u * (last ?? 0);
+      }
+    }
+    val[i] = units * (last ?? 0) + sells; cost[i] = buys;
+  }
+  return { val, cost, missed, frac };
+}
+function cmpLines(c, p) {
+  const D = c.dates, first = d => { const i = D.findIndex(x => x >= d); return i < 0 ? null : i; };
+  if (p.mode === 'lump') {
+    const from = new Date(D.at(-1)); from.setFullYear(from.getFullYear() - p.years);
+    const i0 = first(from.toISOString().slice(0, 10));
+    return { i0, lines: p.picks.map(sym => {
+      const tr = c.tr[sym], b = tr[i0];
+      if (b == null) return { sym, name: sym, late: true };
+      let peak = 0, mdd = 0, end = i0;  // end: its last price, which a failed update can leave short of the others'
+      const rate = tr.map((v, i) => { if (i < i0 || v == null) return null; end = i; peak = Math.max(peak, v); mdd = Math.min(mdd, v / peak - 1); return v / b - 1; });
+      const yrs = (new Date(D[end]) - new Date(D[i0])) / 31557600000;
+      return { sym, name: sym, rate, mdd, end, cagr: yrs > 0 ? (tr[end] / b) ** (1 / yrs) - 1 : null };
+    }) };
+  }
+  const flows = c.flows.filter(f => p.mine.includes(f[1])).map(([d, sym, usd]) => [first(d), sym, usd]).filter(f => f[0] != null);
+  if (!flows.length) return { i0: 0, lines: [] };
+  // every symbol compared mirrors each of the user's symbols on its own, then the runs add up like the user's do
+  const i0 = Math.min(...flows.map(f => f[0])), per = p.mine.map(sym => flows.filter(f => f[1] === sym).map(([i, , usd]) => [i, usd]));
+  const own = p.mine.map((sym, j) => cmpSim(c, sym, per[j]));
+  const add = rs => ({ val: D.map((_, i) => rs.reduce((t, r) => t + r.val[i], 0)), cost: D.map((_, i) => rs.reduce((t, r) => t + r.cost[i], 0)),
+    missed: rs.reduce((t, r) => t + r.missed, 0) });
+  const line = (sym, name, r) => ({ sym, name, val: r.val, cost: r.cost, missed: r.missed, end: D.length - 1,
+    rate: r.val.map((v, i) => i < i0 || !r.cost[i] ? null : (v - r.cost[i]) / r.cost[i]) });
+  return { i0, lines: [line(null, `내 매수 (${p.mine.join('·')})`, add(own)),
+    ...p.vs.filter(s => !p.mine.includes(s)).map(sym => line(sym, `${sym}였다면`, add(per.map((fl, j) => cmpSim(c, sym, fl, own[j].frac)))))] };
+}
+function renderCompare() {
+  const box = $('#cmp-card');
+  if (!box) return;
+  const c = state.compare, head = '<h2>다른 종목과 비교</h2>';
+  if (!c) { box.innerHTML = head + '<p class="hint">시세를 불러오는 중… (하루의 첫 조회는 1분쯤 걸려요)</p>'; loadCompare(); return; }
+  const errs = Object.entries(c.errors || {}).map(([k, v]) => `${esc(k)} (${esc(v)})`).join(', ');
+  if (c.error || !c.dates?.length) {
+    box.innerHTML = head + `<p class="hint">${c.error ? `불러오지 못했어요: ${esc(c.error)}` : `시세를 하나도 받지 못했어요${errs ? ': ' + errs : ''}`}</p>`;
+    return;
+  }
+  const p = cmpPrefs(c), { i0, lines } = cmpLines(c, p), fx = state.summary?.fx?.USD?.krw;
+  const dollars = v => view.hide ? '••' : native(v, 'USD');  // native() is for prices: it skips the hide toggle
+  const money = usd => fx ? won(usd * fx, true) : (usd < 0 ? '−' : '+') + dollars(Math.abs(usd));
+  const chip = (attr, v, on, label) => `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" data-${attr}="${esc(v)}">${esc(label)}</button>`;
+  const group = (label, attr, xs, on) => `<div class="cmp-lab">${label}</div><div class="chips">${xs.map(x => chip(attr, x, on.includes(x), x)).join('')}</div>`;
+  const drawn = lines.filter(l => l.rate), color = i => i === 0 && p.mode === 'mine' ? 'text' : `p${(p.mode === 'mine' ? i - 1 : i) % 6 + 1}`;
+  const mine = p.mode === 'mine' && drawn[0], last = c.dates.length - 1;
+  const rows = drawn.map((l, i) => {
+    const sub = p.mode === 'lump' ? `연 ${pct(l.cagr)} · 최대 하락 ${pct(l.mdd)}${l.end < last ? ` · ${l.end >= 0 ? esc(c.dates[l.end]) : ''}까지` : ''}`
+      : `손익 ${money(l.val[last] - l.cost[last])}${l.missed ? ` · 상장 전 매수 ${dollars(l.missed)}는 빠짐` : ''}`;
+    return `<li><i style="background:var(--${color(i)})"></i><span class="nm">${esc(l.name)}<small class="num">${sub}</small></span><b class="num ${tone(l.rate[l.end])}">${pct(l.rate[l.end])}</b></li>`;
+  }).join('');
+  const vsNote = mine && drawn.length > 1 ? drawn.slice(1).map(l => {
+    const d = (mine.val[last] - mine.cost[last]) - (l.val[last] - l.cost[last]), gap = pctp(mine.rate[last] - l.rate[last]);
+    return l.missed ? `${esc(l.sym)}와 수익률 차이 ${gap} (상장 전 매수가 빠져 금액은 비교하지 않아요)`  // different money in
+      : `${esc(l.sym)}보다 ${money(Math.abs(d)).replace(/^[+−]/, '')} ${d >= 0 ? '더' : '덜'} 벌었어요 (${gap})`;
+  }).join('<br>') : '';
+  const missing = lines.filter(l => l.late).map(l => l.sym);
+  box.innerHTML = head + `<div class="chips">${chip('cmp-mode', 'mine', p.mode === 'mine', '내 매수 기준')}${chip('cmp-mode', 'lump', p.mode === 'lump', '한 번에 넣었다면')}</div>`
+    + (p.mode === 'mine'
+      ? group('내 종목 (산 날, 산 금액 그대로)', 'cmp-mine', p.mineAll, p.mine) + group('같은 돈으로 샀다면', 'cmp-vs', p.have.filter(x => !p.mine.includes(x)), p.vs)
+      : `<div class="cmp-lab">기간</div><div class="chips">${CMP_YEARS.map(y => chip('cmp-years', y, y === p.years, y + '년')).join('')}</div>` + group('종목', 'cmp-pick', p.have, p.picks))
+    + (drawn.length ? `<div class="chart-box"><canvas id="c-cmp" role="img" aria-label="수익률 비교"></canvas></div><ul class="cmp-list">${rows}</ul>` : '<p class="hint">고른 종목에 그래프로 그릴 기록이 없어요.</p>')
+    + (vsNote ? `<p class="hint">${vsNote}</p>` : '')
+    + (missing.length ? `<p class="hint">${esc(missing.join(', '))}: ${p.years}년 전에는 상장 전이라 빠졌어요.</p>` : '')
+    + `<p class="hint">배당은 15% 원천징수 뒤 재투자한 것으로${p.mode === 'mine' ? ', 사고판 날은 그날 종가로' : ''} 계산해요. 환율 변동은 빼고 달러로 비교해요. ${esc(c.dates.at(-1) || c.day)} 종가 기준.`
+    + (errs ? `<br>받지 못한 것: ${errs}` : '') + '</p>'
+    + `<form class="cmp-extra" id="f-cmp"><label>비교할 종목 (쉼표로)<input name="extra" value="${esc(c.extra.join(', '))}" autocapitalize="characters" spellcheck="false"></label><button class="btn">저장</button></form>`;
+  if (drawn.length) cmpDraw(c, i0, drawn, color);
+}
+function cmpDraw(c, i0, lines, color) {
+  state.charts['c-cmp']?.destroy();
+  if (!window.Chart) return;
+  const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue('--' + n).trim();
+  // the y axis from the data with round steps through 0%: Chart.js's own pads by a whole step (-500% under TQQQ's 5 years)
+  const vals = lines.flatMap(l => l.rate.slice(i0)).filter(v => v != null && isFinite(v));
+  const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), pad = (hi - lo) * 0.04 || 0.01, raw = (hi - lo) / 4 || 0.05;
+  const mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(x => x >= raw);
+  const ticks = [];
+  for (let v = Math.ceil((lo - pad) / step) * step; v <= hi + pad; v += step) ticks.push({ value: +v.toFixed(10) });
+  state.charts['c-cmp'] = new Chart($('#c-cmp'), { type: 'line',
+    data: { labels: c.dates.slice(i0).map(d => d.slice(2).replaceAll('-', '.')), datasets: lines.map((l, i) => ({
+      label: l.sym || '내 매수', data: l.rate.slice(i0), borderColor: col(color(i)), backgroundColor: col(color(i)),
+      borderWidth: 2, pointRadius: 0, tension: 0.15, spanGaps: true })) },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { tooltip: { callbacks: { label: x => pct(x.parsed.y) } } },
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 5 } },
+        y: { min: lo - pad, max: hi + pad, afterBuildTicks: ax => { ax.ticks = ticks }, grid: { color: col('line') }, border: { display: false },
+          ticks: { callback: v => Math.round(v * 100) + '%' } } } } });
+}
+$('#hd-body').addEventListener('click', e => {
+  const b = e.target.closest('.chip[data-cmp-mode], .chip[data-cmp-years], .chip[data-cmp-mine], .chip[data-cmp-vs], .chip[data-cmp-pick]');
+  if (!b || !state.compare?.tr) return;
+  const p = cmpPrefs(state.compare), [[k, v]] = Object.entries(b.dataset);
+  const flip = (xs, keepOne) => { const ys = xs.includes(v) ? xs.filter(y => y !== v) : [...xs, v]; return ys.length || !keepOne ? ys : xs; };
+  if (k === 'cmpMode') p.mode = v;
+  if (k === 'cmpYears') p.years = +v;
+  if (k === 'cmpMine') p.mine = flip(p.mine, true);  // the last one stays: a comparison needs something of mine
+  if (k === 'cmpVs') p.vs = flip(p.vs, false);
+  if (k === 'cmpPick') p.picks = flip(p.picks, true);
+  cmpSave(p);
+  renderCompare();
+  $(`#cmp-card [data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${CSS.escape(v)}"]`)?.focus();
+});
+$('#hd-body').addEventListener('submit', async e => {
+  if (e.target.id !== 'f-cmp') return;
+  e.preventDefault();
+  const btn = $('button', e.target); btn.disabled = true;
+  try {
+    const extra = e.target.extra.value.split(/[,\s]+/).filter(Boolean);
+    if (done(await api('/api/compare', { method: 'POST', body: JSON.stringify({ extra }) }), '저장했어요. 새 종목의 시세를 받는 중이에요')) {
+      state.compare = null; renderCompare();
+    }
+  } catch (err) { toast(err.message); } finally { btn.disabled = false; }
+});
 
 // review
 $('#rv-filter').innerHTML = '<option value="UNKNOWN">미분류만</option><option value="">전체 (최근 200건)</option>' +
