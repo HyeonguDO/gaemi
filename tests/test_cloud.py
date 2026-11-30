@@ -30,8 +30,8 @@ class Worker:
     reported ones, as a broken Worker might); `down` makes the report endpoint fail, `refuse` the PUT of those keys.
     state["items"] collects one key per PUT /pc/state/<key>, as the real Worker now takes them (finding #2: one
     request per key)."""
-    def __init__(self, ops, stale=False, down=False, refuse=()):
-        self.headers, self.ops, self.stale, self.down, self.refuse = {}, ops, stale, down, refuse
+    def __init__(self, ops, stale=False, down=False, refuse=(), unknown=()):
+        self.headers, self.ops, self.stale, self.down, self.refuse, self.unknown = {}, ops, stale, down, refuse, unknown
         self.calls, self.results, self.state = [], {}, {"items": {}, "pushed_at": None}
 
     def request(self, method, url, **kw):
@@ -53,6 +53,8 @@ class Worker:
             key, pushed_at = path.rsplit("/", 1)[1], kw["headers"]["X-Pushed-At"]
             if key in self.refuse:
                 return Resp({"detail": "down"}, 503)
+            if key in self.unknown:  # an older Worker
+                return Resp({"detail": f"unknown state key {key}"}, 400)
             self.state["items"][key] = json.loads(kw["data"])  # the Worker itself never parses this; the test does
             self.state["pushed_at"] = pushed_at
             return Resp({"saved": key, "pushed_at": pushed_at})
@@ -414,3 +416,10 @@ def test_file_parts_queued_by_the_phone_land_whole_in_the_inbox(ledger, monkeypa
     assert report["applied"] == 2 and {r["status"] for r in w.results.values()} == {"done"}
     saved = [p for p in (ledger.parent / "inbox").iterdir() if p.is_file()]
     assert len(saved) == 1 and saved[0].name.endswith("녹화.mp4") and saved[0].read_bytes() == b"HEAD-VIDEO-"
+
+
+def test_a_key_the_worker_does_not_know_yet_is_left_out_and_the_rest_goes(ledger, monkeypatch):
+    w = Worker([], unknown=("accounts",))
+    report = run(monkeypatch, w)
+    assert "wrangler deploy" in report["left_out"]["accounts"] and "accounts" not in w.state["items"]
+    assert {"summary", "holdings", "compare"} <= set(w.state["items"])  # before and after it in READS

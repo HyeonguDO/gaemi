@@ -243,8 +243,14 @@ def _push(s, url, app, applied):
             if key != "summary" and sent.get(key) == digest:
                 unchanged.append(key)
             else:
-                _call(s, "PUT", f"{url}/pc/state/{key}",
-                      headers={"Content-Type": "application/json", "X-Pushed-At": pushed_at}, data=data)
+                try:
+                    _call(s, "PUT", f"{url}/pc/state/{key}",
+                          headers={"Content-Type": "application/json", "X-Pushed-At": pushed_at}, data=data)
+                except RuntimeError as e:  # this code is newer than the Worker (phone.sh apply comes first): the rest goes
+                    if "unknown state key" not in str(e):
+                        raise
+                    left_out[key] = "Worker가 아직 모르는 항목이에요: cloud/에서 npx wrangler deploy로 다시 배포하세요"
+                    continue
                 # only once the Worker took it: a failed PUT raises and goes again next run
                 # no row left in the ledger (not just shrunk by _fit), and not the month an empty ledger keeps
                 if key.startswith(MONTH) and not items[key] and key != MONTH + pushed_at[:7]:
