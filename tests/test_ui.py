@@ -267,19 +267,20 @@ addEventListener('load', async () => {
       absent: [noUsd.includes('달러 기준'), noUsd.includes('환율 영향')], unmasked: [hidden.includes('▲+10.0%'), hidden.includes('▲+5.0%p')],
       acct: acct.includes('달러') };  // the per-account line: fitsAcctSub used to hide this at every real width
   });
-  await step('holdings_fx', () => {  // 보유 tab: local-currency P&L under the KRW one, and the FX-inclusion wording
+  await step('holdings_fx', () => {  // 보유 tab: every account at today's rate, KIS's FX-inclusive P&L under it
     state.holdings = { fetched_at: '2026-09-26T10:00:00+09:00', accounts: [
       { account_id: 'kis', name: 'KIS 해외', institution: 'kis', source: 'live', error: null, total_krw: 200000,
         positions: [{ symbol: 'AAPL', name: '애플', currency: 'USD', quantity: 1, price: 150, value_krw: 200000, cost_krw: 180000,
-          pnl_krw: 20000, pnl_rate: 0.111, pnl_ex_fx: false, pnl_local_rate: 0.062, annual_div_krw: 0, div_yield: 0 }] },
+          pnl_krw: 20000, pnl_rate: 0.111, pnl_ex_fx: false, cost_local: 100, pnl_local: 6.2, pnl_local_rate: 0.062, annual_div_krw: 0, div_yield: 0 }] },
       { account_id: 'toss', name: '토스 해외', institution: 'toss', source: 'live', error: null, total_krw: 100000,
         positions: [{ symbol: 'SCHD', name: 'SCHD', currency: 'USD', quantity: 1, price: 80, value_krw: 100000, cost_krw: 95000,
           pnl_krw: 5000, pnl_rate: 0.0526, pnl_ex_fx: true, pnl_local_rate: 0.0526, annual_div_krw: 0, div_yield: 0 }] }] };
-    // toss.py sets pnl_rate === pnl_local_rate (no separate KRW cost per item), so the KRW figure already IS the
-    // local one; only KIS (pnl_ex_fx false) should repeat it on a second "$ 기준" line
+    // toss.py's pnl_krw is already at today's rate (no KRW cost per item); KIS's counts from the KRW paid (FX included)
     renderHoldings();
     const html = $('#hd-body').innerHTML;
-    return { local_pnl: html.match(/\$ 기준 ▲\+?6\.2%/g)?.length ?? 0, fx_included: html.includes('환율 변동 포함'), fx_excluded: html.includes('환율 변동 제외') };
+    return { main: html.match(/▲\+?6\.2%/g)?.length ?? 0, fx_line: html.match(/환율 포함 [^<]*\(▲\+?11\.1%\)/g)?.length ?? 0,
+      paid: html.includes('산 날 환율로 계산하면'), fx_included: html.includes('환율 변동 포함'),
+      fx_excluded: html.match(/평가손익\(환율 변동 제외\)/g)?.length ?? 0 };
   });
   await step('review_usd', async () => { view.usd = true; await loadReview(); const i = $('#rv-list input'); view.usd = false; return [i.disabled, i.getAttribute('aria-label')]; });
   await step('review_won', async () => { await loadReview(); const i = $('#rv-list input'); return [i.disabled, i.getAttribute('aria-label'), getComputedStyle(i).fontSize, getComputedStyle($('#rv-list select')).fontSize]; });
@@ -415,10 +416,11 @@ def test_returns_card_shows_dollar_basis_and_never_masks_it(ui):
 
 
 @needs_chrome
-def test_holdings_show_local_currency_pnl_and_consistent_fx_wording(ui):
+def test_holdings_show_pnl_at_todays_fx_and_kis_fx_inclusive_under_it(ui):
     r = ui["holdings_fx"]
-    assert r["local_pnl"] == 1  # KIS only: Toss's KRW pnl already IS the local-currency figure (pnl_ex_fx)
-    assert r["fx_included"] and r["fx_excluded"]  # KIS: 환율 변동 포함, Toss: 환율 변동 제외
+    assert r["main"] == 2  # KIS at today's rate ($6.2 of $100), as the broker's API gives it: the chip and the position
+    assert r["fx_line"] == 1 and r["paid"]  # KIS only: its P&L from the KRW paid, per position and for the account
+    assert not r["fx_included"] and r["fx_excluded"] == 2  # one basis for both accounts
 
 
 @needs_chrome

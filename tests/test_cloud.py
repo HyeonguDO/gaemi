@@ -168,7 +168,6 @@ def test_ops_applied_through_the_app_and_state_pushed(ledger, monkeypatch):
 
     state = json.loads((ledger / "cloud.json").read_text())
     assert state["after"] == 6 and state["unreported"] == {}
-    assert state["holdings_at"] > 0  # holdings had never been pushed before, so this run pushed it
     assert stat.S_IMODE(os.stat(ledger / "cloud.json").st_mode) == 0o600
 
 
@@ -270,25 +269,12 @@ def test_oversized_list_items_shrink_but_a_dict_is_left_out_whole(ledger, monkey
     assert "accounts" in w.state["items"] and "holdings" in w.state["items"] and "formats" in w.state["items"]
 
 
-def test_holdings_pushed_hourly_unless_applied_or_never_pushed(ledger, monkeypatch):
+def test_holdings_read_every_run(ledger, monkeypatch):
     def read(report):  # read from the app this run (the live broker call); PUT only if it changed
         return "holdings" in report["pushed"] + report["unchanged"]
 
-    w1 = Worker([])
-    run(monkeypatch, w1)
-    assert "holdings" in w1.state["items"]  # never pushed before: push it
-
-    w2 = Worker([])
-    report2 = run(monkeypatch, w2)
-    assert not read(report2) and "holdings" not in report2["left_out"]  # just pushed: too soon
-
-    w3 = Worker([op(1, "POST", "/api/accounts", {"id": "toss:x", "institution": "toss", "name": "x"})])
-    assert read(run(monkeypatch, w3))  # an op was applied this run: push it sooner
-
-    state = cloud._read("cloud.json", {})
-    state["holdings_at"] -= cloud.HOLDINGS_PERIOD + 1  # simulate over an hour since the last holdings push
-    cloud._write("cloud.json", state)
-    assert read(run(monkeypatch, Worker([])))  # an hour has passed: push it again
+    assert read(run(monkeypatch, Worker([])))
+    assert read(run(monkeypatch, Worker([])))  # the next 15-minute run reads it again: the phone's 보유 tab stays fresh
 
 
 def test_unchanged_keys_skipped_but_summary_always_pushed(ledger, monkeypatch):
@@ -297,7 +283,7 @@ def test_unchanged_keys_skipped_but_summary_always_pushed(ledger, monkeypatch):
     report = run(monkeypatch, w)
     assert report["pushed"] == ["summary"] and set(w.state["items"]) == {"summary"}  # its time is the phone's clock
     n = len(ledger_months())  # counted, not listed
-    assert report["unchanged"] == ["accounts", "compare", "fire", "formats", "snapshots", f"transactions-* ({n})"]  # holdings: too soon
+    assert report["unchanged"] == ["accounts", "compare", "fire", "formats", "holdings", "snapshots", f"transactions-* ({n})"]
 
     w = Worker([op(1, "POST", "/api/snapshots", {"account_id": "kb:demo-01", "date": "2026-09-24", "value": 7})])
     report = run(monkeypatch, w)

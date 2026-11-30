@@ -967,25 +967,36 @@ $('#hd-body').addEventListener('click', e => {
   $(`#pie-by .chip[data-pie="${state.pieBy}"]`)?.focus();
 });
 
+// A foreign position's P&L as the brokers' APIs give it: in its own currency, at today's rate (FX left out). Toss's
+// pnl_krw already is that (pnl_ex_fx: no KRW cost per item); KIS's pnl_krw counts from the KRW paid, so it includes FX
+// and shows on a second line (fx: true). cost_krw and pnl_krw stay as served: the FIRE tab's basis is cost_krw.
+function atTodayFx(p) {
+  if (p.currency === 'KRW' || p.pnl_ex_fx) return { pnl: p.pnl_krw, cost: p.cost_krw, rate: p.pnl_rate, fx: false };
+  const local = p.cost_local + p.pnl_local;  // value in the position's currency
+  // ponytail: a position priced at 0 carries no today's rate; the rate it was bought at stands in (its loss is -100% either way)
+  const r = local > 0 ? p.value_krw / local : p.cost_krw / p.cost_local;
+  return { pnl: p.pnl_local * r, cost: p.cost_local * r, rate: p.pnl_local_rate, fx: true };
+}
+
 function holdingCard(a) {
-  const inst = INST[a.institution] || a.institution, ps = a.positions;
-  const cost = sum(ps, 'cost_krw'), pnl = sum(ps, 'pnl_krw'), rest = a.total_krw == null ? null : a.total_krw - sum(ps, 'value_krw');
-  const exFx = ps.some(p => p.pnl_ex_fx);  // Toss: no KRW cost per item, so dollar P&L is at today's rate
-  const foreign = ps.some(p => p.currency !== 'KRW');  // KIS: KRW P&L includes FX (pnl_local_rate is the currency-only figure below)
+  const inst = INST[a.institution] || a.institution, ps = a.positions, m = ps.map(atTodayFx);
+  const cost = sum(m, 'cost'), pnl = sum(m, 'pnl'), rest = a.total_krw == null ? null : a.total_krw - sum(ps, 'value_krw');
+  const foreign = ps.some(p => p.currency !== 'KRW'), fx = m.some(x => x.fx);
+  const fxPnl = sum(ps, 'pnl_krw'), fxCost = sum(ps, 'cost_krw');
   const why = a.source === 'live' ? ''
     : `<p class="hint">${a.error ? `실시간 조회 실패: ${esc(a.error)}<br>` : '실시간 잔고를 지원하지 않는 계좌예요. '}${a.as_of ? kdate(a.as_of) + ' 평가액이에요.' : '평가액 기록이 없어요.'}</p>`;
   const row = (name, meta, value, sub = '') => `<div class="pos-row"><div class="pos-grow"><div class="pos-name">${name}</div><div class="pos-meta">${meta}</div></div>
     <div class="pos-right"><div class="pos-val num">${value}</div>${sub}</div></div>`;
   return `<article class="card">
     <div class="hd-top"><h2>${esc(a.name)}</h2><span class="tag-muted">${esc(inst)}${a.source === 'live' ? '' : ' · 최근 평가액'}</span></div>
-    <div class="hd-hero"><span class="v num">${won(a.total_krw)}</span>${ps.length ? `<span class="hd-chip ${tone(pnl)} num"${exFx ? ' title="환율 변동 제외"' : ''}>${apct(cost ? pnl / cost : null)}</span>` : ''}</div>
-    ${ps.length ? `<div class="hd-sub">평가손익${exFx ? '(환율 변동 제외)' : foreign ? '(환율 변동 포함)' : ''} <b class="${tone(pnl)} num">${won(pnl, true)}</b> · 매입 <span class="num">${won(cost)}</span></div>` : ''}
-    ${exFx ? '<p class="hint">달러 종목은 현재 환율로 환산했어요. 환차손익은 빠져 있어요.</p>' : foreign ? '<p class="hint">원화 손익은 환율 변동을 포함해요.</p>' : ''}${why}
-    ${a.source === 'live' ? ps.map(p => row(
+    <div class="hd-hero"><span class="v num">${won(a.total_krw)}</span>${ps.length ? `<span class="hd-chip ${tone(pnl)} num"${foreign ? ' title="환율 변동 제외"' : ''}>${apct(cost ? pnl / cost : null)}</span>` : ''}</div>
+    ${ps.length ? `<div class="hd-sub">평가손익${foreign ? '(환율 변동 제외)' : ''} <b class="${tone(pnl)} num">${won(pnl, true)}</b> · 매입 <span class="num">${won(cost)}</span></div>` : ''}
+    ${foreign ? `<p class="hint">달러 종목 손익은 지금 환율로 환산해 환차손익이 빠져 있어요.${fx ? ` 산 날 환율로 계산하면 <b class="${tone(fxPnl)} num">${won(fxPnl, true)}</b> (${apct(fxCost ? fxPnl / fxCost : null)})이에요.` : ''}</p>` : ''}${why}
+    ${a.source === 'live' ? ps.map((p, i) => row(
         `<span>${esc(p.name)}</span>${p.annual_div_krw > 0 ? `<span class="yield-tag">배당 ${pct(p.div_yield, false)}</span>` : ''}`,
         `${esc(p.symbol)} · ${qty(p.quantity)}주 · ${native(p.price, p.currency)}`, won(p.value_krw),
-        `<div class="pos-pnl ${tone(p.pnl_krw)} num">${won(p.pnl_krw, true)} (${apct(p.pnl_rate)})</div>`
-        + (p.currency !== 'KRW' && !p.pnl_ex_fx && p.pnl_local_rate != null ? `<div class="pos-pnl ${tone(p.pnl_local_rate)} num">${p.currency === 'USD' ? '$' : esc(p.currency)} 기준 ${apct(p.pnl_local_rate)}</div>` : ''))).join('')
+        `<div class="pos-pnl ${tone(m[i].pnl)} num">${won(m[i].pnl, true)} (${apct(m[i].rate)})</div>`
+        + (m[i].fx ? `<div class="pos-pnl ${tone(p.pnl_krw)} num">환율 포함 ${won(p.pnl_krw, true)} (${apct(p.pnl_rate)})</div>` : ''))).join('')
       + (Math.abs(rest) >= 1 ? row('현금·기타', '예수금·외화·RP 등', won(rest)) : '')
       + (ps.length ? '' : '<p class="hint">보유 종목이 없어요.</p>') : ''}
   </article>`;

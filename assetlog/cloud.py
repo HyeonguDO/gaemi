@@ -15,9 +15,9 @@ which the Worker's reads put back together.
 - Only the writes the Worker queues are applied (WRITES); anything else in the queue is reported as an error.
 - A 2xx /api/sync can still carry a failed broker in its per-broker report (sync.sync); that is reported as an
   error too, or the phone would never learn the sync failed.
-- holdings is the one read that makes a live broker call, so it is pushed at most once an hour (data/cloud.json
-  remembers when), sooner if this run applied an op or holdings have never been pushed. That keeps live broker
-  reads to about 24 a day instead of one per 15-minute run (96).
+- holdings is the one read that makes a live broker call (KIS ~3 calls, Toss ~5; payers.py asks KIS for dividends
+  once a day). It goes every run, so the phone's 보유 tab is at most 15 minutes old: 96 live reads a day. It was
+  hourly until 2026-12-01, and prices up to an hour old read on the phone as wrong P&L.
 - A key is PUT only when its JSON changed since the last PUT the Worker took (a sha256 per key in data/cloud.json),
   which saves ~470 identical PUTs (~24 MB) a day. summary goes every run anyway: its time is the phone's
   "PC 동기화 기준" (the Worker's /api/meta pushed_at). Deleting data/cloud.json forces a full push.
@@ -40,7 +40,6 @@ import hashlib
 import json
 import os
 import re
-import time
 from contextlib import contextmanager
 from datetime import datetime
 from urllib.parse import urlsplit
@@ -52,7 +51,6 @@ from . import config
 
 TIMEOUT = (10, 60)  # s: connect, read (an answer can carry ~2 MB of uploads)
 MAX_ITEM = 1_900_000  # bytes of JSON the Worker takes per state item (a D1 row tops out near 2 MB)
-HOLDINGS_PERIOD = 3600  # s between holdings pushes, absent a reason to push it sooner
 WRITES = re.compile(r"POST /api/(transactions|snapshots|accounts|import|sync|inbox/part|gold|fire|compare)|(PATCH|DELETE) /api/transactions/\d+"
                     r"|DELETE /api/snapshots|DELETE /api/accounts/[\w.:@%-]+")  # the writes web.py has, as the Worker queues them
 READS = {"summary": "/api/summary", "accounts": "/api/accounts", "holdings": "/api/holdings",
@@ -103,7 +101,7 @@ def run(cfg):
         fcntl.flock(lock, fcntl.LOCK_EX)  # the timer and a manual run would pull the same ops
         with _app() as app:
             counts = _apply_queue(s, url, app)
-            return {**counts, **_push(s, url, app, counts["applied"])}
+            return {**counts, **_push(s, url, app)}
 
 
 @contextmanager
@@ -201,20 +199,16 @@ def _fit(rows, max_bytes):
     return rows, dropped
 
 
-def _push(s, url, app, applied):
+def _push(s, url, app):
     """PUT the page's reads to the Worker, one key per request (the Worker's cost must not grow with the ledger),
-    transactions one key per month. holdings is skipped most runs (see HOLDINGS_PERIOD in the module docstring);
-    every other read is made every run and each key PUT when it changed (summary always). A month of transactions,
-    or snapshots, still over MAX_ITEM after dropping `raw` loses its oldest rows until it fits, reported as left_out;
-    anything else oversized, or that fails to read, is left out whole."""
+    transactions one key per month. Every read is made every run and each key PUT when it changed (summary always).
+    A month of transactions, or snapshots, still over MAX_ITEM after dropping `raw` loses its oldest rows until it fits,
+    reported as left_out; anything else oversized, or that fails to read, is left out whole."""
     pushed_at = datetime.now(ZoneInfo("Asia/Seoul")).isoformat(timespec="seconds")
     state = _read("cloud.json", {"after": 0, "unreported": {}})
     sent = state.setdefault("sent", {})  # key: sha256 of the body the Worker last took
-    push_holdings = applied > 0 or not state.get("holdings_at") or time.time() - state["holdings_at"] >= HOLDINGS_PERIOD
     pushed, unchanged, left_out, failed = [], [], {}, {}
     for name, path in READS.items():
-        if name == "holdings" and not push_holdings:
-            continue
         r = app.get(path)
         if not r.is_success:
             left_out[name] = _detail(r)
@@ -258,8 +252,6 @@ def _push(s, url, app, applied):
                 else:
                     sent[key] = digest
                 pushed.append(key)
-            if key == "holdings":
-                state["holdings_at"] = time.time()
             _write("cloud.json", state)
     report = {"pushed_at": pushed_at, "pushed": _brief(pushed), "unchanged": _brief(unchanged), "left_out": left_out}
     return {**report, "holdings_errors": failed} if failed else report
