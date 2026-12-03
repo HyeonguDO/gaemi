@@ -33,7 +33,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import AfterValidator, BaseModel, Field, model_validator
 from starlette.concurrency import run_in_threadpool
 
-from . import classes, cloud, compare, config, db, dcmodel, gold, infer, metrics, payers, principal, setup
+from . import classes, cloud, compare, config, db, dcmodel, dividends, gold, infer, metrics, payers, principal, setup
 from .__main__ import today
 
 log = logging.getLogger(__name__)
@@ -208,8 +208,9 @@ def summary():
     with ledger() as conn:
         # sync: the last sync's outcome (sync.py), for the failure banner; it reaches the phone with the summary.
         # dividend_payers: the last holdings read's 보유 배당주 배당수익률 (payers.py), null before one
+        # dividend_rows: the 배당 tab's months x assets, after and before tax (dividends.py)
         return _json_safe({**metrics.summary(conn, today(), principal.accounts(config.load())), "sync": cloud._read("sync.json", None),
-                           "dividend_payers": cloud._read(payers.STATE, None)})
+                           "dividend_payers": cloud._read(payers.STATE, None), "dividend_rows": dividends.rows(conn)})
 
 
 @app.get("/api/accounts")

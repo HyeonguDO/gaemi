@@ -282,6 +282,25 @@ addEventListener('load', async () => {
       paid: html.includes('산 날 환율로 계산하면'), fx_included: html.includes('환율 변동 포함'),
       fx_excluded: html.match(/평가손익\(환율 변동 제외\)/g)?.length ?? 0 };
   });
+  await step('divs', async () => {  // 배당 tab: the period's totals, a month's pie, won and the dollars actually paid
+    state.summary = { ...S, dividend_rows: [
+      { month: '2026-08', name: 'JEPQ', krw: 85000, usd: 60, gross_krw: 100000, gross_usd: 70.6, flat: false },
+      { month: '2026-09', name: 'JEPQ', krw: 85000, usd: 61, gross_krw: 100000, gross_usd: 71.8, flat: false },
+      { month: '2026-09', name: 'XQQI', krw: 15000, usd: 11, gross_krw: 17647, gross_usd: 12.9, flat: false },
+      { month: '2026-09', name: '퇴직연금', krw: 20000, usd: 14.3, gross_krw: 20000, gross_usd: 14.3, flat: true },
+      { month: '2026-09', name: '세금 정산', krw: -2000, usd: -1.4, gross_krw: 0, gross_usd: 0, flat: false }] };
+    show('divs');
+    const krw = $('#dv-body').innerText;
+    state.dvMonth = '2026-09'; renderDivPie();
+    const month = $('#dv-pie-card').innerText;
+    view.usd = view.gross = true; renderDivs();
+    const usd = $('#dv-body').innerText;
+    view.usd = view.gross = false;
+    $('#dv-period .chip[data-dvp="all"]').click();
+    const all = $('#dv-body').innerText;
+    state.summary = S; show('home');
+    return { krw, month, usd, all };
+  });
   await step('review_usd', async () => { view.usd = true; await loadReview(); const i = $('#rv-list input'); view.usd = false; return [i.disabled, i.getAttribute('aria-label')]; });
   await step('review_won', async () => { await loadReview(); const i = $('#rv-list input'); return [i.disabled, i.getAttribute('aria-label'), getComputedStyle(i).fontSize, getComputedStyle($('#rv-list select')).fontSize]; });
   await step('hidden', async () => {
@@ -421,6 +440,17 @@ def test_holdings_show_pnl_at_todays_fx_and_kis_fx_inclusive_under_it(ui):
     assert r["main"] == 2  # KIS at today's rate ($6.2 of $100), as the broker's API gives it: the chip and the position
     assert r["fx_line"] == 1 and r["paid"]  # KIS only: its P&L from the KRW paid, per position and for the account
     assert not r["fx_included"] and r["fx_excluded"] == 2  # one basis for both accounts
+
+
+@needs_chrome
+def test_dividend_tab_totals_a_months_pie_and_the_dollars_paid(ui):
+    r = ui["divs"]
+    assert "20만 3,000원" in r["krw"] and "23만 7,647원" in r["krw"] and "원천징수 14.6%" in r["krw"]  # after, before, the tax
+    assert "세전과 세후를 같게" in r["krw"]  # a row with no tax record says how it was counted
+    assert "2026년 9월 종목별" in r["month"] and "70.8%" in r["month"]  # 85,000 of the month's 120,000
+    assert "세금 정산 −2,000원" in r["month"]  # tax re-withheld: no slice, named under the pie
+    assert "$144.9" in r["usd"] and "$169.6" in r["usd"] and "실제로 받은 달러" in r["usd"]  # the rows' own dollars, not won/rate
+    assert "2개월 중 2개월" in r["all"]  # 전체 starts at the first dividend month
 
 
 @needs_chrome

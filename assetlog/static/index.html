@@ -338,6 +338,16 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
     <div id="hd-body"></div>
   </section>
 
+  <section id="tab-divs" class="tab" hidden>
+    <div class="topbar"><h1 style="margin:0">배당</h1>
+      <div class="toggles">
+        <button type="button" class="tbtn" id="dv-gross" aria-pressed="false" title="세후 / 세전으로 보기">세후</button>
+        <button type="button" class="tbtn" id="dv-cur" aria-pressed="false" aria-label="달러로 보기" title="원화 / 달러로 보기">₩</button>
+      </div>
+    </div>
+    <div id="dv-body"></div>
+  </section>
+
   <section id="tab-review" class="tab" hidden>
     <h1>검토</h1>
     <div class="card">
@@ -455,6 +465,7 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
 <nav class="tabbar">
   <button data-go="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
   <button data-go="holdings"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>보유</button>
+  <button data-go="divs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.4c-.6-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.6 2.8 1.9 2.8.8 2.8 2-1.2 2.1-2.8 2.1c-1.3 0-2.4-.6-3-1.5M12 6.3V8M12 16v1.7"/></svg>배당</button>
   <button data-go="review"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>검토<span class="count" id="count" hidden></span></button>
   <button data-go="fire"><svg viewBox="0 0 24 24"><path d="M12 3c.6 3.2 4.5 5.2 4.5 9.6A4.5 4.5 0 0 1 12 17.1a4.5 4.5 0 0 1-4.5-4.5c0-2.1 1-3.4 2.2-4.3.1 1.6.9 2.7 2.1 2.9-.6-2.6-.4-5.5.2-8.2z"/><path d="M6 21h12"/></svg>FIRE</button>
   <button data-go="input"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>입력</button>
@@ -478,9 +489,9 @@ const view = (() => { try { return { usd: false, hide: false, ...JSON.parse(loca
 const usdRate = () => view.usd ? state.summary?.fx?.USD?.krw || null : null;  // KRW per $1, the broker's rate
 
 // 225627893 -> "2억 2,563만원", 123456 -> "12만 3,456원"; in $ mode "$165,903"
-function won(v, signed = false) {
+function won(v, signed = false, rate = usdRate()) {  // rate 1: v is already dollars (the 배당 tab's own USD)
   if (v == null || !isFinite(v)) return '—';
-  const a = Math.round(Math.abs(v)), n = x => x.toLocaleString('ko-KR'), rate = usdRate();
+  const a = Math.round(Math.abs(v)), n = x => x.toLocaleString('ko-KR');
   const sign = v < 0 && a ? '−' : signed && a ? '+' : '';
   if (view.hide) return sign + (rate ? '$••••' : '••••원');
   if (rate) { const d = Math.abs(v) / rate; return sign + '$' + d.toLocaleString('en-US', { maximumFractionDigits: d < 1000 ? 2 : 0 }); }
@@ -500,7 +511,7 @@ const pct = (x, signed = true) => x == null || !isFinite(x) ? '—'
 const apct = x => x == null || !isFinite(x) ? '—' : (x > 0 ? '▲' : x < 0 ? '▼' : '') + pct(x);
 const pctp = x => x == null || !isFinite(x) ? '—' : (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x * 100).toFixed(1) + '%p';
 const tone = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
-const short = v => { const a = Math.abs(v), s = v < 0 ? '−' : '', rate = usdRate();
+const short = (v, rate = usdRate()) => { const a = Math.abs(v), s = v < 0 ? '−' : '';
   if (view.hide) return '';
   if (rate) { const d = a / rate; return s + '$' + (d >= 1e6 ? +(d / 1e6).toFixed(1) + 'M' : d >= 1e3 ? Math.round(d / 1e3) + 'k' : Math.round(d)); }
   return a >= 1e8 ? s + +(a / 1e8).toFixed(1) + '억' : a >= 1e4 ? s + Math.round(a / 1e4).toLocaleString('ko-KR') + '만' : s + a; };
@@ -643,14 +654,19 @@ async function load() {
   const s = state.summary = sum.value;
   $('#count').hidden = !s.unknown_count; $('#count').textContent = s.unknown_count;
   renderHome(s);
+  if (!$('#tab-divs').hidden) renderDivs();
 }
 
 function applyView() {
-  const hasRate = !!state.summary?.fx?.USD, cur = $('#cur-btn');
-  cur.disabled = !hasRate;
-  cur.title = hasRate ? '원화 / 달러로 보기' : '환율 정보가 없어요. 증권사 동기화를 하면 생겨요';
-  cur.textContent = usdRate() ? '$' : '₩';
-  cur.setAttribute('aria-pressed', String(!!usdRate()));
+  const hasRate = !!state.summary?.fx?.USD;
+  for (const cur of [$('#cur-btn'), $('#dv-cur')]) {
+    cur.disabled = !hasRate;
+    cur.title = hasRate ? '원화 / 달러로 보기' : '환율 정보가 없어요. 증권사 동기화를 하면 생겨요';
+    cur.textContent = usdRate() ? '$' : '₩';
+    cur.setAttribute('aria-pressed', String(!!usdRate()));
+  }
+  $('#dv-gross').textContent = view.gross ? '세전' : '세후';
+  $('#dv-gross').setAttribute('aria-pressed', String(!!view.gross));
   $('#hide-btn').setAttribute('aria-pressed', String(view.hide));
 }
 function toggleView(key) {
@@ -659,9 +675,11 @@ function toggleView(key) {
   applyView();
   if (state.summary) renderHome(state.summary);
   if (state.holdings) renderHoldings();
+  if (!$('#tab-divs').hidden) renderDivs();
   renderReview(); renderSnaps(); renderSync(); renderMeta();  // from the rows already fetched: no request
 }
-$('#cur-btn').onclick = () => toggleView('usd');
+$('#cur-btn').onclick = $('#dv-cur').onclick = () => toggleView('usd');
+$('#dv-gross').onclick = () => toggleView('gross');
 $('#hide-btn').onclick = () => toggleView('hide');
 
 function renderHome(s) {
@@ -898,6 +916,116 @@ function drawCharts(s) {
     { label: '배당금', data: months.map(m => s.dividends_by_month[m] || 0), backgroundColor: c('mint'), borderRadius: 4, maxBarThickness: 18 },
   ] }, options: opts(won) });
 }
+
+// 배당 tab (summary.dividend_rows, dividends.py): months x assets, after tax and before it, in won or in the dollars
+// actually paid ($ mode shows the rows' own USD, not won at today's rate). The period's totals, its months stacked by
+// asset (a tap picks a month), and that month's or the period's assets as a pie. Colours follow the period's ranking,
+// so an asset keeps one colour in the chart and the pie.
+const DV_PERIODS = { ttm: '최근 12개월', ytd: '올해', all: '전체' };
+const DV_SLOTS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+const ym = (y, m) => { const d = new Date(y, m - 1, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const dvVal = x => usdRate() ? (view.gross ? x.gross_usd : x.usd) : (view.gross ? x.gross_krw : x.krw);
+const dvMoney = (v, signed) => won(v, signed, usdRate() ? 1 : null);
+function dvMonths(s, period) {
+  const end = s.as_of.slice(0, 7), [y, m] = end.split('-').map(Number);
+  const first = period === 'all' ? s.dividend_rows[0].month : period === 'ytd' ? `${y}-01` : ym(y, m - 11);
+  const [y0, m0] = first.split('-').map(Number), out = [];
+  for (let i = 0; ym(y0, m0 + i) <= end; i++) out.push(ym(y0, m0 + i));
+  return out;
+}
+
+function renderDivs() {
+  const s = state.summary, box = $('#dv-body');
+  if (!s) return;
+  applyView();
+  const rows = s.dividend_rows || [];
+  if (!rows.length) {
+    box.innerHTML = '<article class="card"><h2>배당</h2><p class="hint">배당 기록이 아직 없어요. 증권사를 동기화하거나 입력 탭에서 거래내역서를 넣으면 생겨요.</p></article>';
+    return;
+  }
+  const period = state.dvPeriod ||= 'ttm', months = dvMonths(s, period), inP = rows.filter(x => months.includes(x.month));
+  if (!months.includes(state.dvMonth)) state.dvMonth = null;
+  const usd = !!usdRate(), tot = k => inP.reduce((t, x) => t + (x[k] || 0), 0);
+  const net = tot(usd ? 'usd' : 'krw'), gross = tot(usd ? 'gross_usd' : 'gross_krw'), paid = new Set(inP.map(x => x.month)).size;
+  const by = {};
+  for (const x of inP) by[x.name] = (by[x.name] || 0) + (dvVal(x) || 0);
+  state.dvColors = Object.fromEntries(Object.keys(by).filter(n => by[n] > 0).sort((a, b) => by[b] - by[a]).map((n, i) => [n, DV_SLOTS[i] || 'neutral']));
+  box.innerHTML = `<article class="card">
+      <div class="card-head"><h2>받은 배당</h2><span class="tag-muted">${usd ? '달러' : '원화'}</span></div>
+      <div class="chips" id="dv-period">${Object.entries(DV_PERIODS).map(([k, l]) =>
+        `<button type="button" class="chip${k === period ? ' on' : ''}" aria-pressed="${k === period}" data-dvp="${k}">${l}</button>`).join('')}</div>
+      <div class="hero" style="padding:12px 0 0"><div class="stat-label">세후 (입금된 돈)</div><div class="stat-value mint num" style="font-size:30px;margin-top:6px">${dvMoney(net)}</div></div>
+      <div class="stat-duo">
+        <div class="stat-tile"><div class="stat-label">세전</div><div class="stat-value num" style="font-size:19px">${dvMoney(gross)}</div></div>
+        <div class="stat-tile"><div class="stat-label">원천징수${gross > 0 ? ' ' + pct((gross - net) / gross, false) : ''}</div><div class="stat-value num" style="font-size:19px">${dvMoney(gross - net)}</div></div>
+      </div>
+      <p class="hint">월평균 세후 <b class="num">${dvMoney(net / months.length)}</b> · ${months.length}개월 중 ${paid}개월 입금${
+        inP.some(x => x.flat) ? '<br>세금 기록이 없는 배당(연금 계좌 등)은 세전과 세후를 같게 셌어요.' : ''}${
+        usd ? '<br>달러는 실제로 받은 달러예요. 원화로 받은 배당만 그날 환율로 바꿨어요.' : ''}</p>
+    </article>
+    <article class="card"><div class="card-head"><h2>월별 배당</h2><span class="tag-muted">${view.gross ? '세전' : '세후'}</span></div>
+      <div class="chart-box"><canvas id="c-dv" role="img" aria-label="월별 배당금, 종목별"></canvas></div>
+      <p class="hint">막대를 누르면 그 달의 종목별 비중을 아래에서 보여 드려요.</p></article>
+    <article class="card" id="dv-pie-card"></article>`;
+  drawDivMonths(months, inP);
+  renderDivPie();
+}
+
+function drawDivMonths(months, inP) {
+  state.charts['c-dv']?.destroy();
+  if (!window.Chart) { $('#c-dv').parentNode.innerHTML = '<p class="hint">차트를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
+  const cs = getComputedStyle(document.documentElement), c = n => cs.getPropertyValue('--' + n).trim();
+  const top = Object.keys(state.dvColors).filter(n => state.dvColors[n] !== 'neutral');
+  // null, not 0, for a month an asset paid nothing: the readout then names only the assets that paid
+  const series = pick => months.map(m => inP.filter(x => x.month === m && pick(x.name)).reduce((t, x) => t + (dvVal(x) || 0), 0) || null);
+  const sets = top.map(n => ({ label: n, data: series(x => x === n), backgroundColor: c(state.dvColors[n]) }));
+  if (inP.some(x => !top.includes(x.name))) sets.push({ label: '그 밖', data: series(x => !top.includes(x)), backgroundColor: c('neutral') });
+  const last = months.findLastIndex((_, i) => sets.some(d => d.data[i] != null));
+  state.charts['c-dv'] = new Chart($('#c-dv'), { type: 'bar',
+    data: { labels: months.map(m => m.slice(2).replace('-', '.')),
+      datasets: sets.map(d => ({ ...d, borderRadius: 3, borderColor: c('card'), borderWidth: 1, maxBarThickness: 22 })) },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, restAt: last < 0 ? undefined : last,
+      onClick: (e, els) => { if (els.length) { state.dvMonth = months[els[0].index]; renderDivPie(); } },
+      plugins: { tooltip: { filter: x => x.parsed.y != null, callbacks: { label: x => dvMoney(x.parsed.y),
+        footer: xs => xs.length > 1 ? '합계 ' + dvMoney(xs.reduce((t, x) => t + x.parsed.y, 0)) : '' } } },
+      scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } },
+        y: { stacked: true, grid: { color: c('line') }, border: { display: false },
+          ticks: { maxTicksLimit: 5, callback: v => short(v, usdRate() ? 1 : null) } } } } });
+}
+
+function renderDivPie() {
+  const s = state.summary, m = state.dvMonth, months = dvMonths(s, state.dvPeriod), box = $('#dv-pie-card');
+  const by = {};
+  for (const x of s.dividend_rows) if (m ? x.month === m : months.includes(x.month)) by[x.name] = (by[x.name] || 0) + (dvVal(x) || 0);
+  const items = Object.entries(by).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), total = items.reduce((t, [, v]) => t + v, 0);
+  const out = Object.entries(by).filter(([, v]) => v < 0);  // a tax re-withheld that month: no slice, named below
+  const key = n => state.dvColors[n] || 'neutral', title = m ? `${+m.slice(0, 4)}년 ${+m.slice(5)}월` : DV_PERIODS[state.dvPeriod];
+  const pie = items.length > 6 ? [...items.slice(0, 5), [`그 밖 ${items.length - 5}종목`, items.slice(5).reduce((t, [, v]) => t + v, 0), 'neutral']] : items;
+  box.innerHTML = `<div class="card-head"><h2>${esc(title)} 종목별</h2><span class="tag-muted">${view.gross ? '세전' : '세후'}</span></div>
+    ${m ? `<div class="chips"><button type="button" class="chip" data-dvm="">${DV_PERIODS[state.dvPeriod]} 전체 보기</button></div>` : ''}
+    ${items.length ? `<div class="pie-wrap"><canvas id="c-dv-pie" role="img" aria-label="${esc(title)} 종목별 배당 비중"></canvas></div>
+    <ul class="pie-legend">${items.map(([n, v]) => `<li><i style="background:var(--${key(n)})"></i><span class="nm">${esc(n)}</span>
+      <b class="num">${pct(v / total, false)}</b><span class="sub num">${dvMoney(v)}</span></li>`).join('')}</ul>
+    <p class="hint">합계 <b class="num">${dvMoney(total)}</b>${out.length ? ` · 비중에서 뺀 항목: ${out.map(([n, v]) => `${esc(n)} ${dvMoney(v, true)}`).join(', ')}` : ''}</p>`
+    : '<p class="hint">이 기간에 받은 배당이 없어요.</p>'}`;
+  state.charts['c-dv-pie']?.destroy();
+  if (!items.length) return;
+  if (!window.Chart) { $('#dv-pie-card .pie-wrap').innerHTML = '<p class="hint">차트를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
+  const cs = getComputedStyle(document.documentElement), c = n => cs.getPropertyValue('--' + n).trim();
+  state.charts['c-dv-pie'] = new Chart($('#c-dv-pie'), { type: 'doughnut',
+    data: { labels: pie.map(x => x[0]), datasets: [{ data: pie.map(x => x[1]), backgroundColor: pie.map(x => c(x[2] || key(x[0]))),
+      borderColor: c('card'), borderWidth: 2, hoverOffset: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: { tooltip: { callbacks: { label: x => pct(x.parsed / total, false), footer: xs => dvMoney(xs[0].parsed) } } } } });
+}
+$('#dv-body').addEventListener('click', e => {
+  const p = e.target.closest('[data-dvp]');
+  if (p) {
+    state.dvPeriod = p.dataset.dvp; state.dvMonth = null;
+    renderDivs();
+    $(`#dv-period .chip[data-dvp="${p.dataset.dvp}"]`)?.focus();
+  } else if (e.target.closest('[data-dvm]')) { state.dvMonth = null; renderDivPie(); }
+});
 
 // holdings: live positions per account (GET /api/holdings, cached 60 s server-side)
 const qty = q => view.hide ? '••' : q.toLocaleString('ko-KR', { maximumFractionDigits: 6 });
@@ -2031,7 +2159,7 @@ $('#tab-setup').addEventListener('click', async e => {
 
 // tabs
 function show(tab) {
-  if (!['home', 'holdings', 'review', 'fire', 'input', 'setup'].includes(tab)) tab = 'home';
+  if (!['home', 'holdings', 'divs', 'review', 'fire', 'input', 'setup'].includes(tab)) tab = 'home';
   if (tab === 'setup' && state.cloud) tab = 'input';  // keys are entered on the device that runs the sync
   document.querySelectorAll('.tab').forEach(s => s.hidden = s.id !== 'tab-' + tab);
   document.querySelectorAll('.tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.go === tab ? 'page' : 'false'));
@@ -2041,6 +2169,7 @@ function show(tab) {
   if (tab === 'holdings' && !(keep && state.holdings)) loadHoldings();
   if (tab === 'review' && !(keep && state.review)) loadReview();
   if (tab === 'fire') loadFire();
+  if (tab === 'divs') renderDivs();
   if (tab === 'setup') loadSetup();
   if (tab === 'input') { loadFormats(); if (!(keep && state.snaps)) loadSnaps(); }
   history.replaceState(null, '', '#' + tab);
