@@ -489,7 +489,11 @@ const view = (() => { try { return { usd: false, hide: false, ...JSON.parse(loca
 const usdRate = () => view.usd ? state.summary?.fx?.USD?.krw || null : null;  // KRW per $1, the broker's rate
 
 // 225627893 -> "2억 2,563만원", 123456 -> "12만 3,456원"; in $ mode "$165,903"
-function won(v, signed = false, rate = usdRate()) {  // rate 1: v is already dollars (the 배당 tab's own USD)
+// won and short take one value (and won a sign flag) only: they are passed as callbacks, and Chart.js calls a tick
+// callback with (value, index, ticks). wonAt/shortAt take the rate: KRW per $1, 1 when v is already dollars, null for won.
+const won = (v, signed = false) => wonAt(v, signed, usdRate());
+const short = v => shortAt(v, usdRate());
+function wonAt(v, signed, rate) {
   if (v == null || !isFinite(v)) return '—';
   const a = Math.round(Math.abs(v)), n = x => x.toLocaleString('ko-KR');
   const sign = v < 0 && a ? '−' : signed && a ? '+' : '';
@@ -511,7 +515,7 @@ const pct = (x, signed = true) => x == null || !isFinite(x) ? '—'
 const apct = x => x == null || !isFinite(x) ? '—' : (x > 0 ? '▲' : x < 0 ? '▼' : '') + pct(x);
 const pctp = x => x == null || !isFinite(x) ? '—' : (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x * 100).toFixed(1) + '%p';
 const tone = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
-const short = (v, rate = usdRate()) => { const a = Math.abs(v), s = v < 0 ? '−' : '';
+const shortAt = (v, rate) => { const a = Math.abs(v), s = v < 0 ? '−' : '';
   if (view.hide) return '';
   if (rate) { const d = a / rate; return s + '$' + (d >= 1e6 ? +(d / 1e6).toFixed(1) + 'M' : d >= 1e3 ? Math.round(d / 1e3) + 'k' : Math.round(d)); }
   return a >= 1e8 ? s + +(a / 1e8).toFixed(1) + '억' : a >= 1e4 ? s + Math.round(a / 1e4).toLocaleString('ko-KR') + '만' : s + a; };
@@ -925,7 +929,7 @@ const DV_PERIODS = { ttm: '최근 12개월', ytd: '올해', all: '전체' };
 const DV_SLOTS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
 const ym = (y, m) => { const d = new Date(y, m - 1, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const dvVal = x => usdRate() ? (view.gross ? x.gross_usd : x.usd) : (view.gross ? x.gross_krw : x.krw);
-const dvMoney = (v, signed) => won(v, signed, usdRate() ? 1 : null);
+const dvMoney = (v, signed) => wonAt(v, signed, usdRate() ? 1 : null);
 function dvMonths(s, period) {
   const end = s.as_of.slice(0, 7), [y, m] = end.split('-').map(Number);
   const first = period === 'all' ? s.dividend_rows[0].month : period === 'ytd' ? `${y}-01` : ym(y, m - 11);
@@ -990,7 +994,7 @@ function drawDivMonths(months, inP) {
         footer: xs => xs.length > 1 ? '합계 ' + dvMoney(xs.reduce((t, x) => t + x.parsed.y, 0)) : '' } } },
       scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } },
         y: { stacked: true, grid: { color: c('line') }, border: { display: false },
-          ticks: { maxTicksLimit: 5, callback: v => short(v, usdRate() ? 1 : null) } } } } });
+          ticks: { maxTicksLimit: 5, callback: v => shortAt(v, usdRate() ? 1 : null) } } } } });
 }
 
 function renderDivPie() {

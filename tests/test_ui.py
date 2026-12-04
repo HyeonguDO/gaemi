@@ -299,7 +299,8 @@ addEventListener('load', async () => {
     $('#dv-period .chip[data-dvp="all"]').click();
     const all = $('#dv-body').innerText;
     state.summary = S; show('home');
-    return { krw, month, usd, all };
+    const ticks = [short(2e7, 1, []), short(2e7, 0, []), won(1e4, 3, [])];  // as Chart.js calls a tick callback: (value, index, ticks)
+    return { krw, month, usd, all, ticks };
   });
   await step('review_usd', async () => { view.usd = true; await loadReview(); const i = $('#rv-list input'); view.usd = false; return [i.disabled, i.getAttribute('aria-label')]; });
   await step('review_won', async () => { await loadReview(); const i = $('#rv-list input'); return [i.disabled, i.getAttribute('aria-label'), getComputedStyle(i).fontSize, getComputedStyle($('#rv-list select')).fontSize]; });
@@ -451,6 +452,7 @@ def test_dividend_tab_totals_a_months_pie_and_the_dollars_paid(ui):
     assert "세금 정산 −2,000원" in r["month"]  # tax re-withheld: no slice, named under the pie
     assert "$144.9" in r["usd"] and "$169.6" in r["usd"] and "실제로 받은 달러" in r["usd"]  # the rows' own dollars, not won/rate
     assert "2개월 중 2개월" in r["all"]  # 전체 starts at the first dividend month
+    assert r["ticks"] == ["2,000만", "2,000만", "+1만원"]  # a tick's index is never taken for a dollar rate ($20M on the home charts)
 
 
 @needs_chrome
