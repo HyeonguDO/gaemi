@@ -12,23 +12,38 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
-  --bg: #f4f6f9; --card: #ffffff; --field: #f4f6f9; --line: #e7eaef; --line-strong: #dbdfe6;
-  --text: #10141c; --sub: #5b6472; --muted: #66707c;
-  --up: #e1394b; --down: #1c64f2; --up-soft: #fcebee; --down-soft: #eaf1fe;
-  --accent: #1c64f2; --accent-soft: #eaf1fe; --toast: #1c222c;
+  --bg: #f2f2f7; --card: #ffffff; --field: #f2f2f7; --line: #e5e5ea; --line-strong: #d8d8de;
+  --text: #1c1c1e; --sub: #48484d; --muted: #6c6c70; --ink: #1c1c1e;
+  --up: #c02f2f; --down: #2c63d4; --up-soft: #fdecec; --down-soft: #eaf0fc;
+  --accent: #0f9f76; --accent-ink: #0b7a5a; --accent-soft: #cdeee3;  /* accent: lines and fills; -ink: text, and under white text */ --tint: #eef8f4; --seg: #e6e6eb; --toast: #1c1c1e;
   --warn: #b5540c; --warn-bg: #fff6ec; --warn-line: #f7dfc0;
-  --mint: #0f7a5c; --mint-bg: #e3f7ef; --neutral: #98a1ac;
-  --s1: #98a1ac; --s2: #f59e0b; --s3: #0f7a5c;
-  --p1: #1c64f2; --p2: #12b76a; --p3: #f59e0b; --p4: #7c5cfc; --p5: #e85d9e; --p6: #12969a;
+  --mint: #0b7a5a; --mint-bg: #e3f5ee; --neutral: #b9bec6;
+  --s1: #b9bec6; --s2: #e2a23b; --s3: #0f9f76;
+  /* categories (accounts, holdings, assets): muted, clear of the gain red and the loss blue */
+  --p1: #0f9f76; --p2: #5fb7a6; --p3: #e2a23b; --p4: #9c8ad9; --p5: #d08bb4; --p6: #8fa3b8;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: var(--bg); color: var(--text); word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
-  font: 15px/1.5 "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
-main { max-width: 480px; margin: 0 auto; padding: 18px 20px calc(100px + env(safe-area-inset-bottom)); }
+  letter-spacing: -0.01em; font: 15px/1.45 "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+main { max-width: 480px; margin: 0 auto; padding: 16px 16px calc(100px + env(safe-area-inset-bottom)); }
 .num, td, dd { font-variant-numeric: tabular-nums; }
-h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; margin: 4px 2px 0; }
-h2 { font-size: 15px; font-weight: 700; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin-top: 14px; }
+h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; margin: 8px 4px 0; }
+h2 { font-size: 16px; font-weight: 600; }
+/* Grouped lists: white groups on the grey page, no outlines. A card's own heading sits above it on the page, small and
+   grey, like a list section header; everything inside is rows. */
+.card { position: relative; background: var(--card); border-radius: 16px; padding: 16px; margin-top: 12px; }
+.card:not(.plain):has(> .card-head:first-child, > h2:first-child, > .hd-top:first-child) { margin-top: 40px; }
+/* a card that is a list: its rows meet the edges */
+.card:has(> .stat-duo, > .row-link, > #accounts, > .inset-row:nth-child(2)) { padding-top: 2px; padding-bottom: 2px; }
+.card > :last-child.inset-row, .card > .row-link:last-child { border-bottom: 0; }
+#accounts .acct-row:first-of-type { padding-top: 11px; }
+.card:not(.plain) > .card-head:first-child, .card:not(.plain) > h2:first-child, .card:not(.plain) > .hd-top:first-child {
+  position: absolute; left: 16px; right: 16px; top: -26px; display: flex; justify-content: space-between; align-items: center;
+  margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.card > .card-head:first-child h2, .card > .hd-top:first-child h2 { font-size: 13px; font-weight: 500; color: var(--muted);
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.card:not(.plain) > h2:first-child { display: block; overflow: hidden; text-overflow: ellipsis; }
+.card > .card-head:first-child .tbtn { height: 24px; padding: 0 2px; background: none; color: var(--accent-ink); font-size: 13px; font-weight: 600; }
 .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .tag-muted { font-size: 12px; font-weight: 600; color: var(--muted); flex: none; }
 .hint { margin-top: 6px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
@@ -38,39 +53,47 @@ h2 { font-size: 15px; font-weight: 700; }
 
 /* top bar */
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px 0; }
-.topbar-label { font-size: 14px; font-weight: 600; color: var(--sub); }
+.topbar-label { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; color: var(--text); margin: 8px 4px 0; }
 .toggles { display: flex; gap: 8px; }
-.tbtn { min-width: 38px; height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line-strong);
-  background: var(--card); color: var(--sub); font: inherit; font-weight: 700; font-size: 14px; display: inline-flex;
+/* plain text/icon buttons in a title bar; a pressed toggle turns the accent */
+.tbtn { min-width: 34px; height: 34px; padding: 0 8px; border-radius: 999px; border: 0;
+  background: none; color: var(--text); font: inherit; font-weight: 600; font-size: 15px; display: inline-flex;
   align-items: center; justify-content: center; cursor: pointer; }
-.tbtn[aria-pressed=true] { background: var(--text); color: #fff; border-color: var(--text); }
+.card .tbtn { background: var(--field); }
+.tbtn[aria-pressed=true] { color: var(--accent-ink); }
 .tbtn:disabled { opacity: .4; cursor: default; }
-.tbtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tbtn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .tbtn .slash { display: none; } .tbtn[aria-pressed=true] .slash { display: inline; }
 
 /* hero */
 .hero { padding: 16px 2px 2px; }
-.hero-value { font-size: 44px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+#tab-home > .hero { margin-top: 14px; padding: 18px; border-radius: 16px; background: var(--tint); display: flex; flex-direction: column; }
+#tab-home > .hero .hero-meta { order: -1; margin: 0 0 2px; }
+.hero-value { font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
 .hero-value small { font-size: 15px; font-weight: 600; color: var(--muted); }
-.hero-meta { margin-top: 9px; font-size: 12.5px; color: var(--muted); }
+.hero-meta { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.hero-chip { align-self: flex-start; margin-top: 8px; padding: 2px 9px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.hero-chip.up { background: var(--up-soft); } .hero-chip.down { background: var(--down-soft); }
 
 /* period chips */
-.chips { display: flex; gap: 8px; margin-top: 16px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.chips { display: flex; gap: 2px; margin-top: 14px; padding: 2px; border-radius: 10px; background: var(--seg); overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
-.chip { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card);
-  font: inherit; font-size: 13px; font-weight: 600; color: var(--sub); display: inline-flex; align-items: center; cursor: pointer; }
-.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.chip { flex: 1 0 auto; justify-content: center; height: 30px; padding: 0 12px; border-radius: 8px; border: 0; background: none;
+  font: inherit; font-size: 13px; font-weight: 500; color: var(--text); display: inline-flex; align-items: center; cursor: pointer; }
+.chip.on { background: var(--card); color: var(--accent-ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 
 /* stat duo / inset row */
-.stat-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.stat-duo { margin-top: 6px; }
 .stat-duo > :only-child { grid-column: 1 / -1; }
-.stat-tile { border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 13px; min-width: 0; }
-.stat-label { font-size: 12px; font-weight: 600; color: var(--sub); }
-.stat-value { margin-top: 7px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.stat-tile { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); }
+.stat-label { font-size: 13px; font-weight: 500; color: var(--muted); }
+.stat-tile .stat-label { font-size: 16px; font-weight: 400; color: var(--text); }
+.stat-value { margin-top: 6px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.stat-tile .stat-value { margin: 0; font-size: 16px; font-weight: 600; }
 .stat-caption { margin-top: 5px; font-size: 11px; color: var(--muted); }
-.inset-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 12px 14px; background: var(--field); border-radius: 14px; }
-.inset-row span { font-size: 13px; color: var(--sub); font-weight: 600; }
-.inset-row b { font-size: 14px; font-weight: 800; }
+.inset-row { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); }
+.inset-row span { font-size: 16px; color: var(--text); }
+.inset-row b { font-size: 16px; font-weight: 600; }
 
 /* growth bars */
 .growth-hero { display: flex; align-items: baseline; gap: 9px; margin-top: 6px; flex-wrap: wrap; }
@@ -97,16 +120,25 @@ h2 { font-size: 15px; font-weight: 700; }
 /* avatar + accounts */
 .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--field); color: var(--sub); display: flex;
   align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex: none; }
-.acct-row { padding: 13px 0; border-bottom: 1px solid var(--line); }
+.acct-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+.acct-meta.up { color: var(--up); } .acct-meta.down { color: var(--down); }
+/* a row that opens something: the whole row is the button, a chevron at its end */
+.row-link { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; border-bottom: 1px solid var(--line);
+  background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.row-link:last-child { border-bottom: 0; }
+.row-link span { flex: 1; font-size: 16px; } .row-link span small { display: block; font-size: 13px; color: var(--muted); }
+.row-link b { font-size: 16px; font-weight: 600; }
+.row-link::after { content: ''; width: 7px; height: 7px; border: solid var(--line-strong); border-width: 2px 2px 0 0; transform: rotate(45deg); margin: 0 4px 0 6px; }
+.acct-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; align-self: flex-start; margin-top: 7px; }
 .acct-sub span { white-space: nowrap; }
 .acct-row:first-of-type { padding-top: 2px; } .acct-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .acct-top { display: flex; align-items: center; gap: 12px; }
 .acct-grow { flex: 1; min-width: 0; }
-.acct-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.acct-meta { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct-name { font-size: 16px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct-meta { font-size: 13px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .acct-right { text-align: right; flex: none; }
-.acct-val { font-size: 14.5px; font-weight: 800; }
-.acct-sub { margin: 4px 0 0 52px; font-size: 11.5px; color: var(--sub); }
+.acct-val { font-size: 16px; font-weight: 600; }
+.acct-sub { margin-top: 4px; font-size: 12px; color: var(--sub); }
 .acct-sub b { font-weight: 700; }
 .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 6px; background: var(--warn-bg); color: var(--warn); margin-left: 4px; }
 
@@ -154,13 +186,22 @@ details.fold-card > summary h2 { margin: 0; color: var(--text); }
 details.fold-card > summary::after { content: '›'; flex: none; color: var(--muted); font-size: 18px; transform: rotate(90deg); }
 details.fold-card[open] > summary { margin-bottom: 6px; }
 details.fold-card[open] > summary::after { transform: rotate(-90deg); }
-details.fold { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+details.fold { margin-top: 0; padding-top: 12px; }
 details.fold > summary { display: flex; justify-content: space-between; align-items: center; list-style: none; cursor: pointer;
   font-size: 13px; font-weight: 600; color: var(--sub); }
 details.fold > summary::-webkit-details-marker { display: none; }
 details.fold > summary::after { content: '›'; font-size: 17px; color: var(--muted); transform: rotate(90deg); }
 details.fold[open] > summary::after { transform: rotate(-90deg); }
 .dv-period { margin-top: 12px; }
+.sum-block { margin-top: 14px; padding: 18px; border-radius: 16px; background: var(--tint); }
+.sum-block .k { font-size: 13px; color: var(--muted); }
+.sum-block .v { margin-top: 2px; font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.sum-block .d { margin-top: 4px; font-size: 14px; color: var(--muted); }
+.dv-mhead { display: flex; justify-content: space-between; align-items: center; }
+.dv-mhead b { font-size: 16px; font-weight: 600; } .dv-mhead span { margin-left: 8px; font-size: 14px; color: var(--muted); }
+.inset-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inset-row span small { display: block; font-size: 13px; color: var(--muted); }
+.inset-row b { flex: none; margin-left: 12px; }
 .dv-hero { margin-top: 6px; font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
 .dv-sub { margin-top: 6px; font-size: 13.5px; color: var(--sub); }
 .dv-sub b { color: var(--text); font-weight: 700; }
@@ -231,18 +272,18 @@ pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; color: var(
 
 /* forms */
 label { display: block; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--sub); }
-input, select { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--line-strong);
+input, select { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid transparent;
   border-radius: 12px; background: var(--field); color: var(--text); font: inherit; font-size: 16px; }
 input[type=file] { height: auto; padding: 12px; font-size: 14px; }
 input:focus, select:focus { outline: none; border-color: var(--accent); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.btn { display: block; width: 100%; height: 52px; margin-top: 16px; border: 0; border-radius: 14px; background: var(--accent);
+.btn { display: block; width: 100%; height: 50px; margin-top: 16px; border: 0; border-radius: 12px; background: var(--accent-ink);
   color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.danger { background: var(--up); }
-.sbtn { height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card);
+.sbtn { height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--field);
   color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
-.sbtn.danger { color: var(--up); border-color: var(--up-soft); }
+.sbtn.danger { color: var(--up); background: var(--up-soft); }
 .sbtn:disabled { opacity: 0.5; cursor: default; }
 .list { list-style: none; margin-top: 12px; }
 .list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -303,8 +344,8 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
   padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); }
 .tabbar button { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px;
   border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
-.tabbar button[aria-current=page] { color: var(--accent); font-weight: 700; }
-.tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar button[aria-current=page] { color: var(--accent-ink); font-weight: 600; }
+.tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .count { position: absolute; top: 0; left: calc(50% + 6px); min-width: 17px; padding: 0 5px; border-radius: 999px; background: var(--up);
   color: #fff; font-size: 11px; font-weight: 700; line-height: 17px; }
 #toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100% - 32px);
@@ -322,7 +363,7 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
   <div id="offline" class="offline" role="status" hidden></div>
   <div id="cloud" class="cloudbar" role="status" hidden></div>
   <section id="tab-home" class="tab">
-    <div class="topbar"><div class="topbar-label">총자산</div>
+    <div class="topbar"><div class="topbar-label">자산</div>
       <div class="toggles">
         <button type="button" class="tbtn" id="cur-btn" aria-pressed="false" aria-label="달러로 보기" title="원화 / 달러로 보기">₩</button>
         <button type="button" class="tbtn" id="hide-btn" aria-pressed="false" aria-label="금액 숨기기" title="금액 숨기기">
@@ -331,9 +372,10 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
         </button>
       </div>
     </div>
-    <div class="hero"><div class="hero-value num" id="total">—</div><div class="hero-meta" id="asof">불러오는 중…</div></div>
+    <div class="hero"><div class="hero-value num" id="total">—</div><div class="hero-meta" id="asof">불러오는 중…</div>
+      <div class="hero-chip num" id="hero-chip" hidden></div></div>
     <div id="alerts"></div>
-    <div id="empty" class="card" hidden>
+    <div id="empty" class="card plain" hidden>
       <h2>아직 기록이 없어요</h2>
       <p class="hint">평가액이 두 번 이상 쌓이면 자산 증식 속도와 배당 기여를 보여 드려요.</p>
       <ol class="steps">
@@ -351,7 +393,7 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
         <div class="chart-box"><canvas id="c-series" role="img" aria-label="월말 평가액과 누적 원금 추이"></canvas></div>
       </article>
       <article class="card" id="divs"></article>
-      <article class="card"><h2>계좌</h2><div id="accounts"></div></article>
+      <article class="card"><div class="card-head"><h2>계좌</h2><span id="acct-count"></span></div><div id="accounts"></div></article>
       <details class="card fire-fold">
         <summary>기록 시작부터 · 연도별 수익률</summary>
         <div id="since" style="margin-top:16px"></div>
@@ -473,7 +515,7 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
       <button class="btn danger">삭제</button>
       </details>
     </form>
-    <div class="card" id="logout-card" hidden>
+    <div class="card plain" id="logout-card" hidden>
       <h2>로그아웃</h2>
       <p class="hint">이 기기에 저장해 둔 화면도 함께 지워요.</p>
       <button type="button" class="btn" id="logout-btn">로그아웃</button>
@@ -728,10 +770,14 @@ $('#hide-btn').onclick = () => toggleView('hide');
 function renderHome(s) {
   applyView();
   $('#total').textContent = won(s.total_value);
+  const md = iso => `${+iso.slice(5, 7)}월 ${+iso.slice(8, 10)}일`;
+  const g = s.ytd;  // this year's change, deposits included, under the total
+  $('#hero-chip').hidden = g?.growth == null;
+  if (g?.growth != null) { $('#hero-chip').className = `hero-chip num ${tone(g.growth)}`; $('#hero-chip').textContent = `${g.partial ? md(g.eff_start) + '부터' : '올해'} ${won(g.growth, true)}${g.growth_rate != null ? ' · ' + pct(g.growth_rate) : ''}`; }
   const oldest = s.accounts.map(a => a.as_of).filter(Boolean).sort()[0];  // total adds each account's latest value
   const rate = usdRate();
-  $('#asof').textContent = `기준일 ${kdate(s.as_of)} · 계좌 ${s.accounts.length}개` +
-    (oldest && days(oldest, s.as_of) > 7 ? ` · 가장 오래된 평가액 ${kdate(oldest)}` : '') +  // a week old: worth a look (the rows badge it too)
+  $('#asof').textContent = `총자산 · ${md(s.as_of)} 기준` +
+    (oldest && days(oldest, s.as_of) > 7 ? ` · 가장 오래된 평가액 ${md(oldest)}` : '') +  // a week old: worth a look (the rows badge it too)
     (rate ? ` · $1 = ${Math.round(rate).toLocaleString('ko-KR')}원 (${s.fx.USD.date.slice(5).replace('-', '/')} 증권사 환율)` : '');
   const warns = [...new Set([...(s.ytd?.warnings || []), ...(s.ttm?.warnings || [])])];
   const sy = s.sync, failed = sy?.failed || [];  // the PC's last sync (sync.py), pushed with the summary in cloud mode
@@ -748,10 +794,12 @@ function renderHome(s) {
   $('#empty').hidden = !empty; $('#home-body').hidden = empty;
   if (empty) return;
   $('#growth').innerHTML = growthCard(s.ytd, s);
+  $('#growth').hidden = !!s.ytd;
   $('#returns').innerHTML = returnsCard(s);
   $('#divs').innerHTML = dividendCard(s);
   $('#since').innerHTML = sinceCard(s);
-  $('#accounts').innerHTML = s.accounts.map(a => accountRow(a, s.as_of)).join('');
+  $('#accounts').innerHTML = s.accounts.map((a, i) => accountRow(a, s.as_of, s.total_value, i)).join('');
+  $('#acct-count').textContent = `${s.accounts.length}개`;
   const curYear = s.as_of.slice(0, 4);
   $('#years-table').innerHTML = `<thead><tr><th>연도</th><th>자산증가율</th><th>배당 포함</th><th>배당 제외</th><th>배당 기여</th></tr></thead><tbody>` +
     s.years.slice().reverse().map(y => `<tr><td>${y.year}${String(y.year) === curYear ? '<span class="yr-tag" aria-label="진행중">●</span>' : ''}${y.partial ? '<span class="yr-tag" aria-label="기록을 시작한 해">*</span>' : ''}${y.warnings?.length ? ` <button type="button" class="warn-mark" aria-label="주의" data-warn="${esc(y.warnings.join(' · '))}">!</button>` : ''}</td>
@@ -800,16 +848,19 @@ function returnsCard(s) {
   const fx = p.fx_effect, fxArrow = fx > 0 ? '▲' : fx < 0 ? '▼' : '';
   const usdBlock = p.return_usd == null ? '' : `<div class="inset-row"><span>달러 기준</span><b class="${tone(p.return_usd)} num">${apct(p.return_usd)}</b></div>`;
   const fxNote = p.return_usd == null ? '' : `<p class="hint">환율 영향 <b class="${tone(fx)} num">${fxArrow}${pctp(fx)}</b> · 달러 기준은 평가액·입출금을 그날 환율로 달러로 바꿔 계산해요</p>`;
-  return `<div class="card-head"><h2>수익률</h2></div>
-    <div class="chips">${chips.map(([k, l]) => `<button type="button" class="chip${k === state.retPeriod ? ' on' : ''}" aria-pressed="${k === state.retPeriod}" data-period="${esc(k)}">${esc(l)}</button>`).join('')}</div>
+  return `<div class="card-head"><h2>수익률</h2>${chips.length === 1 ? `<span class="tag-muted">${esc(chips[0][0] === 'ytd' ? '올해' : label)}</span>` : ''}</div>
+    ${chips.length === 1 ? '' : `<div class="chips">${chips.map(([k, l]) => `<button type="button" class="chip${k === state.retPeriod ? ' on' : ''}" aria-pressed="${k === state.retPeriod}" data-period="${esc(k)}">${esc(l)}</button>`).join('')}</div>`}
     <div class="stat-duo">
       <div class="stat-tile"><div class="stat-label">배당 포함</div><div class="stat-value ${tone(p.return)} num">${apct(p.return)}</div></div>
       <div class="stat-tile"><div class="stat-label">배당 제외</div><div class="stat-value ${tone(ex)} num">${apct(ex)}</div></div>
     </div>
     ${usdBlock}
+    ${p.net_flow != null ? `<div class="inset-row"><span>넣은 돈</span><b class="num">${won(p.net_flow, true)}</b></div>` : ''}
+    ${p.gain != null ? `<div class="inset-row"><span>투자로 번 돈</span><b class="${tone(p.gain)} num">${won(p.gain, true)}</b></div>` : ''}
     <details class="fold"${state.retFold ? ' open' : ''}><summary>자세히</summary>
       ${p.return_annualized != null ? `<div class="inset-row"><span>연환산 페이스</span><b class="${tone(p.return_annualized)} num">${apct(p.return_annualized)}</b></div>` : ''}
       ${fxNote}${insight}
+      ${p.partial ? `<p class="hint">${kdate(p.eff_start)}부터 기록이 있어 그날 평가액을 넣은 돈으로 봤어요.</p>` : ''}
       <p class="hint">투자수익률은 입출금 시점을 반영한 수정 디츠 방식이에요. 배당 제외는 가격 변동만 본 수익률이에요.</p>
     </details>`;
 }
@@ -827,24 +878,18 @@ function dividendCard(s) {
   const t = s.ttm, dp = s.dividend_payers;
   const t12 = t ? (t.partial ? kdate(t.eff_start) + '부터' : '최근 12개월') : null;
   if (!t && !dp) return `<div class="card-head"><h2>배당</h2></div><p class="hint">${noPeriod(s, s.as_of.slice(0, 4) - 1 + s.as_of.slice(4), '최근 12개월 평가액 기록이 없어요.')}</p>`;
-  return `<div class="card-head"><h2>배당</h2><button type="button" class="tbtn" data-go="divs">자세히</button></div>
-    <p class="dv-sub">${t ? `${t12} 세후 <b class="num">${won(t.dividends)}</b>` : ''}${t && dp ? ' · ' : ''}${
-      dp ? `예상 연 <b class="num">${won(dp.annual_krw)}</b> (배당수익률 <b class="mint">${pct(dp.yield, false)}</b>)` : ''}</p>`;
+  return `<div class="card-head"><h2>배당</h2><span>세후</span></div>
+    ${t ? `<button type="button" class="row-link" data-go="divs"><span>${t12}</span><b class="mint num">${won(t.dividends)}</b></button>` : ''}
+    ${dp ? `<button type="button" class="row-link" data-go="divs"><span>예상 연 배당<small>배당수익률 ${pct(dp.yield, false)}</small></span><b class="mint num">${won(dp.annual_krw)}</b></button>` : ''}`;
 }
 
 // 배당 tab: the payers held now, what they would pay in a year (payers.py), top five
 function payersCard(dp) {
-  // symbol has Latin letters ("AAPL") -> use it; a Korean/DC numeric code ("005930", "438100") gives a meaningless
-  // monogram, so fall back to the first characters of the name ("삼성전자" -> "삼성")
-  const mono = p => { const sym = String(p.symbol || ''); return esc(/[A-Za-z]/.test(sym) ? sym.slice(0, 2).toUpperCase() : String(p.name || '').slice(0, 2)); };
   const shown = dp.positions?.slice(0, 5) || [], rest = (dp.positions?.length || 0) - shown.length;
-  return `<article class="card"><div class="card-head"><h2>보유 배당주</h2><span class="tag-muted">${dp.as_of ? kdate(String(dp.as_of).slice(0, 10)) + ' 기준' : ''}</span></div>
-    <p class="dv-sub">예상 연 배당금 <b class="num">${won(dp.annual_krw)}</b> · 배당수익률 <b class="mint">${pct(dp.yield, false)}</b></p>
-    ${shown.length ? `<div class="div-list">${shown.map(p => `<div class="div-row"><div class="avatar" aria-hidden="true">${mono(p)}</div>
-        <div class="div-name"><b>${esc(p.name)}</b><small>${esc(p.symbol)}</small></div>
-        <div class="div-right"><div class="div-val num">연 ${won(p.annual_div_krw)}</div>
-          <div class="div-sub num"><span class="yield-tag">${pct(p.yield, false)}</span></div></div></div>`).join('')}</div>` : ''}
-    ${rest > 0 ? `<p class="hint">외 ${rest}종목 · 세후, 최근 12개월 분배 기준</p>` : '<p class="hint">세후, 최근 12개월 분배 기준</p>'}</article>`;
+  return `<article class="card"><div class="card-head"><h2>보유 배당주</h2><span class="num">예상 연 ${won(dp.annual_krw)}</span></div>
+    <div class="inset-row"><span>배당수익률</span><b class="mint num">${pct(dp.yield, false)}</b></div>
+    ${shown.map(p => `<div class="inset-row"><span>${esc(p.name)}<small>${esc(p.symbol)} · 배당률 ${pct(p.yield, false)}</small></span><b class="num">연 ${won(p.annual_div_krw)}</b></div>`).join('')}
+    <p class="hint">${rest > 0 ? `외 ${rest}종목 · ` : ''}세후, 최근 12개월 분배 기준${dp.as_of ? ` · ${kdate(String(dp.as_of).slice(0, 10))} 기준` : ''}</p></article>`;
 }
 
 function sinceCard(s) {
@@ -859,17 +904,15 @@ function sinceCard(s) {
       : '<p class="hint">기록이 1년 미만이라 연평균 대신 누적 수익률을 보여 드려요.</p>'}`;
 }
 
-function accountRow(a, asOf) {
+function accountRow(a, asOf, total, i = 0) {
   const inst = INST[a.institution] || a.institution, r = a.ytd;
   const late = a.as_of ? days(a.as_of, asOf) : 0;
-  // one span a figure: the line wraps between figures, never inside one
-  const sub = r ? `<span>올해 <b class="${tone(r.return)}">${apct(r.return)}</b></span> · <span>배당 제외 <b class="${tone(exDiv(r))}">${apct(exDiv(r))}</b></span>${
-    r.return_usd != null ? ` · <span>달러 기준 <b class="${tone(r.return_usd)}">${apct(r.return_usd)}</b></span>` : ''}` : '';
-  return `<div class="acct-row"><div class="acct-top"><div class="avatar" aria-hidden="true">${esc(inst.slice(0, 2))}</div>
-    <div class="acct-grow"><div class="acct-name">${esc(a.name)}</div><div class="acct-meta">${esc(inst)}${a.kind === 'pension' ? ' · 연금' : ''}</div></div>
+  const meta = [a.name === inst ? '' : inst, total > 0 && a.value != null ? pct(a.value / total, false) : '',
+    r?.return_usd != null ? `달러 ${apct(r.return_usd)}` : ''].filter(Boolean).join(' · ');
+  return `<div class="acct-row"><div class="acct-top"><i class="acct-dot" style="background:var(--p${i % 6 + 1})"></i>
+    <div class="acct-grow"><div class="acct-name">${esc(a.name)}</div><div class="acct-meta">${esc(meta)}${late > 7 ? `<span class="badge">${late}일 전</span>` : ''}</div></div>
     <div class="acct-right"><div class="acct-val num">${won(a.value)}</div>
-      <div class="acct-meta">${a.as_of ? a.as_of.slice(5).replace('-', '.') + ' 기준' : '평가액 없음'}${late > 7 ? `<span class="badge">${late}일 전</span>` : ''}</div></div></div>
-    ${sub ? `<div class="acct-sub num">${sub}</div>` : ''}</div>`;
+      <div class="acct-meta ${r ? tone(r.return) : ''}">${r ? `올해 ${apct(r.return)}` : a.as_of ? a.as_of.slice(5).replace('-', '.') + ' 기준' : '평가액 없음'}</div></div></div></div>`;
 }
 
 // Chart values go in a line above the chart (where the legend was) instead of a box over it: the box hid the graph, and on
@@ -942,7 +985,7 @@ function drawCharts(s) {
 
   const ser = s.series;
   draw('c-series', { type: 'line', data: { labels: ser.map(p => p.date.slice(2, 7).replace('-', '.')), datasets: [
-    { label: '평가액', data: ser.map(p => p.value), borderColor: c('text'), backgroundColor: c('text'), borderWidth: 2, pointRadius: 0, tension: 0.25,
+    { label: '평가액', data: ser.map(p => p.value), borderColor: c('accent'), backgroundColor: c('accent'), borderWidth: 2.2, pointRadius: 0, tension: 0.25,
       fill: { target: 1, above: alpha(c('up'), 0.14), below: alpha(c('down'), 0.14) } },
     { label: '누적 원금', data: ser.map(p => p.principal), borderColor: c('neutral'), backgroundColor: c('neutral'), borderDash: [4, 4], borderWidth: 2, pointRadius: 0 },
   ] }, options: opts(won, { tooltip: { footer: xs => xs.length > 1 ? '투자수익 ' + won(xs[0].parsed.y - xs[1].parsed.y, true) : '' } }) });
@@ -983,13 +1026,13 @@ function renderDivs() {
   applyView();
   const rows = s.dividend_rows || [];
   if (!rows.length) {
-    box.innerHTML = '<article class="card"><h2>배당</h2><p class="hint">배당 기록이 아직 없어요. 증권사를 동기화하거나 입력 탭에서 거래내역서를 넣으면 생겨요.</p></article>'
+    box.innerHTML = '<article class="card plain"><h2>배당</h2><p class="hint">배당 기록이 아직 없어요. 증권사를 동기화하거나 입력 탭에서 거래내역서를 넣으면 생겨요.</p></article>'
       + (s.dividend_payers ? payersCard(s.dividend_payers) : '');
     return;
   }
   const period = state.dvPeriod ||= 'ttm', months = dvMonths(s, period), inP = rows.filter(x => months.includes(x.month));
   const usd = !!usdRate(), tot = k => inP.reduce((t, x) => t + (x[k] || 0), 0);
-  const net = tot(usd ? 'usd' : 'krw'), gross = tot(usd ? 'gross_usd' : 'gross_krw');
+  const net = tot(usd ? 'usd' : 'krw'), gross = tot(usd ? 'gross_usd' : 'gross_krw'), shown = view.gross ? gross : net;
   const by = {};
   for (const x of inP) by[x.name] = (by[x.name] || 0) + (dvVal(x) || 0);
   state.dvColors = Object.fromEntries(Object.keys(by).filter(n => by[n] > 0).sort((a, b) => by[b] - by[a]).map((n, i) => [n, DV_SLOTS[i] || 'neutral']));
@@ -1000,18 +1043,14 @@ function renderDivs() {
     ...(inP.some(x => x.name === '세금 정산') ? ["'세금 정산'은 증권사가 세금을 돌려주거나 더 뗀 금액이에요."] : [])];
   box.innerHTML = `<div class="chips dv-period" id="dv-period">${Object.entries(DV_PERIODS).map(([k, l]) =>
       `<button type="button" class="chip${k === period ? ' on' : ''}" aria-pressed="${k === period}" data-dvp="${k}">${l}</button>`).join('')}</div>
-    <article class="card">
-      <div class="stat-label">세후로 받은 배당</div>
-      <div class="dv-hero mint num">${dvMoney(net)}</div>
-      <p class="dv-sub">세전 <b class="num">${dvMoney(gross)}</b>에서 세금 <b class="num">${dvMoney(gross - net)}</b>${gross > 0 ? `(${pct((gross - net) / gross, false)})` : ''}을 뗐어요</p>
-      <p class="dv-sub">한 달 평균 <b class="num">${dvMoney(net / months.length)}</b></p>
-    </article>
-    <article class="card">
-      <div class="dv-head"><h2>월별 배당</h2><span class="tag-muted">${view.gross ? '세전' : '세후'}</span>
-        <div class="dv-step"><button type="button" data-dvstep="-1" aria-label="이전 달">‹</button><span id="dv-month" class="num"></span><button type="button" data-dvstep="1" aria-label="다음 달">›</button></div></div>
-      <div class="chart-box dv-chart"><canvas id="c-dv" role="img" aria-label="월별 배당금, 종목별"></canvas></div>
-      <div id="dv-break"></div>
-    </article>
+    <div class="sum-block"><div class="k">받은 배당 · ${view.gross ? '세전' : '세후'}</div>
+      <div class="v mint num">${dvMoney(shown)}</div>
+      <div class="d num">${view.gross ? `세후 ${dvMoney(net)}` : `세전 ${dvMoney(gross)}`} · 세금 ${dvMoney(gross - net)}${gross > 0 ? ` (${pct((gross - net) / gross, false)})` : ''}</div></div>
+    <article class="card"><div class="card-head"><h2>월별</h2><span class="num">한 달 평균 ${dvMoney(shown / months.length)}</span></div>
+      <div class="dv-mhead"><div><b id="dv-month" class="num"></b><span id="dv-month-total" class="num"></span></div>
+        <div class="dv-step"><button type="button" data-dvstep="-1" aria-label="이전 달">‹</button><button type="button" data-dvstep="1" aria-label="다음 달">›</button></div></div>
+      <div class="chart-box dv-chart"><canvas id="c-dv" role="img" aria-label="월별 배당금"></canvas></div></article>
+    <article class="card"><div class="card-head"><h2 id="dv-break-title"></h2><span id="dv-break-count"></span></div><div id="dv-break"></div></article>
     ${s.dividend_payers ? payersCard(s.dividend_payers) : ''}
     <details class="card fire-fold"><summary>계산 기준</summary><ul class="fire-notes">${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>`;
   state.dvList = months;
@@ -1019,26 +1058,22 @@ function renderDivs() {
   renderDivBreak();
 }
 
+// one bar a month, the month picked in the accent: the group below is that month's assets
 function drawDivMonths(months, inP) {
   state.charts['c-dv']?.destroy();
   if (!window.Chart) { $('#c-dv').parentNode.innerHTML = '<p class="hint">차트를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
   const cs = getComputedStyle(document.documentElement), c = n => cs.getPropertyValue('--' + n).trim();
-  const fade = hex => `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',')},.28)`;
-  const top = Object.keys(state.dvColors).filter(n => state.dvColors[n] !== 'neutral');
-  const series = pick => months.map(m => inP.filter(x => x.month === m && pick(x.name)).reduce((t, x) => t + (dvVal(x) || 0), 0) || null);
-  const sets = top.map(n => ({ label: n, data: series(x => x === n), color: c(state.dvColors[n]) }));
-  if (inP.some(x => !top.includes(x.name))) sets.push({ label: '그 밖', data: series(x => !top.includes(x)), color: c('neutral') });
+  const data = months.map(m => inP.filter(x => x.month === m).reduce((t, x) => t + (dvVal(x) || 0), 0));
+  const on = i => months[i] === state.dvMonth;
   state.charts['c-dv'] = new Chart($('#c-dv'), { type: 'bar',
     data: { labels: months.map(m => +m.slice(5) === 1 ? m.slice(2, 4) + '.1' : String(+m.slice(5))),
-      // the picked month in full colour, the rest faded: the donut below is that month
-      datasets: sets.map(d => ({ label: d.label, data: d.data, borderRadius: 3, borderColor: c('card'), borderWidth: 1, maxBarThickness: 20,
-        backgroundColor: x => months[x.dataIndex] === state.dvMonth ? d.color : fade(d.color) })) },
+      datasets: [{ label: '배당', data, borderRadius: 4, maxBarThickness: 18, backgroundColor: x => on(x.dataIndex) ? c('accent') : c('accent-soft') }] },
     options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
       onClick: (e, els) => { if (els.length) dvPick(months[els[0].index]); },
-      plugins: { tooltip: { external: () => {} } },  // no readout line: a tap picks the month the card below shows
-      scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false } },
-        y: { stacked: true, grid: { color: c('line') }, border: { display: false },
-          ticks: { maxTicksLimit: 4, callback: v => shortAt(v, usdRate() ? 1 : null) } } } } });
+      plugins: { tooltip: { external: () => {} } },  // no readout line: a tap picks the month
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false, color: x => on(x.index) ? c('accent') : c('muted'),
+          font: x => ({ weight: on(x.index) ? 700 : 400 }) } },
+        y: { grid: { color: c('line') }, border: { display: false }, ticks: { maxTicksLimit: 3, callback: v => shortAt(v, usdRate() ? 1 : null) } } } } });
 }
 
 function dvPick(m, scope = 'month') {
@@ -1051,11 +1086,14 @@ function renderDivBreak() {
   const s = state.summary, m = state.dvMonth, months = state.dvList, scope = state.dvScope ||= 'month', box = $('#dv-break');
   const i = months.indexOf(m);
   $('#dv-month').textContent = dvLabel(m);
+  $('#dv-month-total').textContent = dvMoney(s.dividend_rows.filter(x => x.month === m).reduce((t, x) => t + (dvVal(x) || 0), 0));
   $('[data-dvstep="-1"]').disabled = i <= 0; $('[data-dvstep="1"]').disabled = i >= months.length - 1;
   const by = {};
   for (const x of s.dividend_rows) if (scope === 'month' ? x.month === m : months.includes(x.month)) by[x.name] = (by[x.name] || 0) + (dvVal(x) || 0);
   const items = Object.entries(by).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), total = items.reduce((t, [, v]) => t + v, 0);
   const out = Object.entries(by).filter(([, v]) => v < 0);  // tax re-withheld: no slice, named under the list
+  $('#dv-break-title').textContent = `${scope === 'month' ? dvLabel(m) : DV_PERIODS[state.dvPeriod]} 종목별`;
+  $('#dv-break-count').textContent = items.length ? `${items.length}종목` : '';
   const key = n => state.dvColors[n] || 'neutral', shown = items.length > 5 ? items.slice(0, 4) : items, rest = items.slice(shown.length);
   const li = ([n, v]) => `<li><i style="background:var(--${key(n)})"></i><span class="nm">${esc(n)}</span><b class="num">${pct(v / total, false)}</b><small class="num">${dvMoney(v)}</small></li>`;
   const pie = rest.length ? [...shown, ['그 밖', rest.reduce((t, [, v]) => t + v, 0), 'neutral']] : shown;
@@ -1075,7 +1113,7 @@ function renderDivBreak() {
   state.charts['c-dv-pie'] = new Chart($('#c-dv-pie'), { type: 'doughnut',
     data: { labels: pie.map(x => x[0]), datasets: [{ data: pie.map(x => x[1]), backgroundColor: pie.map(x => c(x[2] || key(x[0]))),
       borderColor: c('card'), borderWidth: 2, hoverOffset: 3 }] },
-    options: { responsive: true, maintainAspectRatio: false, cutout: '64%',
+    options: { responsive: true, maintainAspectRatio: false, cutout: '66%',
       plugins: { tooltip: { callbacks: { label: x => pct(x.parsed / total, false), footer: xs => dvMoney(xs[0].parsed) } } } } });
 }
 $('#dv-body').addEventListener('click', e => {
@@ -1116,7 +1154,7 @@ $('#hd-refresh').onclick = () => loadHoldings(true);
 function renderHoldings() {
   const h = state.holdings, box = $('#hd-body');
   if (!h.accounts.length) {
-    box.innerHTML = '<div class="card"><h2>계좌가 없어요</h2><p class="hint">입력 탭에서 동기화하거나 계좌를 추가하세요.</p><button class="btn" data-go="input">입력하러 가기</button></div>';
+    box.innerHTML = '<div class="card plain"><h2>계좌가 없어요</h2><p class="hint">입력 탭에서 동기화하거나 계좌를 추가하세요.</p><button class="btn" data-go="input">입력하러 가기</button></div>';
     return;
   }
   // color follows the account (ledger order), not its rank or whether it has a value today
@@ -2007,12 +2045,12 @@ function renderFire() {
       <p class="hint">막대를 끌어 금액을 바꿔 보세요. 계산은 바로 바뀌고, 계획 수정에서 저장해야 남아요.</p>
       ${p.items.map((it, i) => it.unit === 'none' || it.kind === 'pension' || (it.unit === 'shares_week' && !base[i].price) ? '' : fireSlider(it, i, r.perMonth[i], sMax)).join('')}
     </div>
-    ${met ? `<div class="card"><h2>지금 계획으로 충분해요</h2><ul class="list">
+    ${met ? `<div class="card plain"><h2>지금 계획으로 충분해요</h2><ul class="list">
         <li><span>목표보다 여유</span><b class="num">월 ${won(cap - p.monthly)}</b></li>
         ${divGoal && low ? `<li><span>가장 적은 해</span><b class="num">${low.age}세 월 ${won(income(low))}</b></li>` : ''}
         ${r.age != null ? `<li><span>목표에 닿는 가장 이른 FIRE</span><b class="num">${r.age}세</b></li>` : ''}
         <li><span>지금 월 적립</span><b class="num">${won(nowMonth)}</b></li></ul></div>`
-    : `<div class="card"><h2>목표에 닿는 방법 (하나만 하면 돼요)</h2>
+    : `<div class="card plain"><h2>목표에 닿는 방법 (하나만 하면 돼요)</h2>
         <div class="fire-opt"><b>${x == null ? '적립을 늘려서는 어려워요' : `매달 ${won(x)} 더 넣기`}</b><span class="meta">${x == null ? '매달 1억원을 더 넣어도 닿지 않아요.' : `지금 월 ${won(nowMonth)} → ${won(nowMonth + x)}`}</span>
           ${x == null ? '' : `<details class="fold"><summary>${weighted ? '입력한 비중' : '지금 매수 비율'}대로 나누면</summary><p class="hint">${split.join('<br>')}</p></details>`}</div>
         <div class="fire-opt"><b>${r.age != null ? `FIRE를 ${r.age}세로 늦추기` : 'FIRE를 늦추기'}</b><span class="meta">${r.age != null ? '지금 계획 그대로 두고 은퇴만 늦춰요.' : '80세 전에는 지금 계획으로 닿지 않아요.'}</span></div>

@@ -447,7 +447,7 @@ def test_holdings_show_pnl_at_todays_fx_and_kis_fx_inclusive_under_it(ui):
 @needs_chrome
 def test_dividend_tab_totals_a_months_pie_and_the_dollars_paid(ui):
     r = ui["divs"]
-    assert "20만 3,000원" in r["krw"] and "23만 7,647원" in r["krw"] and "3만 4,647원(14.6%)" in r["krw"]  # after, before, the tax
+    assert "20만 3,000원" in r["krw"] and "23만 7,647원" in r["krw"] and "3만 4,647원 (14.6%)" in r["krw"]  # after, before, the tax
     assert "세전과 세후를 같게" in r["notes"] and "세금 정산" in r["notes"]  # folded away, not in the way
     assert r["month"][0] == "9월" and "70.8%" in r["month"][1] and "12만원" in r["month"][1]  # the latest month: 85,000 of 120,000
     assert r["month"][2]  # › stops at the period's last month
