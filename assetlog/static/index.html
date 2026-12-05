@@ -77,12 +77,6 @@ h2 { font-size: 15px; font-weight: 700; }
 .growth-hero .v { font-size: 27px; font-weight: 800; letter-spacing: -.01em; }
 .growth-chip { font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
 .growth-chip.up { background: var(--up-soft); color: var(--up); } .growth-chip.down { background: var(--down-soft); color: var(--down); }
-.bar-row { margin-top: 14px; }
-.bar-row-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); margin-bottom: 7px; }
-.bar-row-top b { color: var(--text); font-weight: 700; font-size: 13.5px; }
-.track { height: 8px; border-radius: 5px; background: var(--field); overflow: hidden; }
-.track i { display: block; height: 100%; min-width: 3px; border-radius: 5px; }
-.fill-neutral { background: var(--neutral); } .fill-up { background: var(--up); } .fill-down { background: var(--down); }
 
 /* charts */
 .chart-box { position: relative; height: 220px; margin-top: 14px; }
@@ -104,6 +98,7 @@ h2 { font-size: 15px; font-weight: 700; }
 .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--field); color: var(--sub); display: flex;
   align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex: none; }
 .acct-row { padding: 13px 0; border-bottom: 1px solid var(--line); }
+.acct-sub span { white-space: nowrap; }
 .acct-row:first-of-type { padding-top: 2px; } .acct-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .acct-top { display: flex; align-items: center; gap: 12px; }
 .acct-grow { flex: 1; min-width: 0; }
@@ -153,6 +148,48 @@ table.ytable { width: 100%; border-collapse: collapse; }
 .pie-legend i { width: 10px; height: 10px; border-radius: 3px; }
 .pie-legend .nm { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pie-legend b { font-weight: 800; text-align: right; }
+details.fold-card > summary { display: flex; justify-content: space-between; align-items: center; list-style: none; cursor: pointer; }
+details.fold-card > summary::-webkit-details-marker { display: none; }
+details.fold-card > summary h2 { margin: 0; color: var(--text); }
+details.fold-card > summary::after { content: '›'; flex: none; color: var(--muted); font-size: 18px; transform: rotate(90deg); }
+details.fold-card[open] > summary { margin-bottom: 6px; }
+details.fold-card[open] > summary::after { transform: rotate(-90deg); }
+details.fold { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+details.fold > summary { display: flex; justify-content: space-between; align-items: center; list-style: none; cursor: pointer;
+  font-size: 13px; font-weight: 600; color: var(--sub); }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: '›'; font-size: 17px; color: var(--muted); transform: rotate(90deg); }
+details.fold[open] > summary::after { transform: rotate(-90deg); }
+.dv-period { margin-top: 12px; }
+.dv-hero { margin-top: 6px; font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+.dv-sub { margin-top: 6px; font-size: 13.5px; color: var(--sub); }
+.dv-sub b { color: var(--text); font-weight: 700; }
+.dv-head { display: flex; align-items: center; gap: 8px; }
+.dv-head h2 { margin: 0; }
+.dv-step { margin-left: auto; display: flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; }
+.dv-step button { width: 32px; height: 32px; border: 0; border-radius: 999px; background: none; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
+.dv-step button:disabled { color: var(--line-strong); cursor: default; }
+.dv-step span { min-width: 52px; text-align: center; }
+.dv-chart { height: 170px; margin-top: 8px; }
+.dv-scope { margin-top: 14px; }
+.dv-scope .chip { height: 30px; padding: 0 12px; font-size: 13px; }
+.dv-split { display: grid; grid-template-columns: 124px 1fr; gap: 16px; align-items: center; margin-top: 12px; }
+.dv-split .pie-wrap { height: 124px; margin: 0; }
+.dv-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.dv-center span { font-size: 11px; color: var(--muted); }
+.dv-center b { font-size: 12.5px; font-weight: 800; }
+.dv-split .pie-wrap:has(.readout.center:not(:empty)) .dv-center { visibility: hidden; }
+.dv-split .readout.center .nm { max-width: 76px; font-size: 11px; }
+.dv-split .readout.center b { font-size: 14px; }
+.dv-legend { list-style: none; margin: 0; padding: 0; }
+.dv-legend li, .dv-more > summary { display: grid; grid-template-columns: 10px 1fr auto; column-gap: 8px; align-items: center; padding: 4px 0; }
+.dv-legend i, .dv-more > summary i { width: 10px; height: 10px; border-radius: 3px; }
+.dv-legend .nm, .dv-more .nm { min-width: 0; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-legend b, .dv-more > summary b { font-size: 13.5px; font-weight: 800; text-align: right; }
+.dv-legend small { grid-column: 2 / -1; margin-top: -1px; font-size: 12px; color: var(--muted); }
+.dv-more > summary { list-style: none; cursor: pointer; color: var(--sub); }
+.dv-more > summary::-webkit-details-marker { display: none; }
+.dv-more[open] > summary { color: var(--muted); }
 .pie-legend .sub { color: var(--muted); font-size: 12px; text-align: right; }
 
 /* holding cards */
@@ -311,24 +348,19 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
       <article class="card" id="returns"></article>
       <article class="card">
         <h2>평가액과 원금</h2>
-        <p class="hint">두 선 사이가 투자로 불어난 돈이에요.</p>
         <div class="chart-box"><canvas id="c-series" role="img" aria-label="월말 평가액과 누적 원금 추이"></canvas></div>
       </article>
       <article class="card" id="divs"></article>
       <article class="card"><h2>계좌</h2><div id="accounts"></div></article>
-      <article class="card" id="since"></article>
-      <article class="card">
-        <h2>연도별 수익률</h2>
+      <details class="card fire-fold">
+        <summary>기록 시작부터 · 연도별 수익률</summary>
+        <div id="since" style="margin-top:16px"></div>
+        <h2 style="margin-top:22px">연도별 수익률</h2>
         <p class="hint">막대 = 가격 변동 + 배당 기여, 점 = 자산 증가율(입금 포함)</p>
         <div class="chart-box"><canvas id="c-years" role="img" aria-label="연도별 투자수익률과 자산 증가율"></canvas></div>
         <div class="ytable-wrap"><table id="years-table" class="ytable"></table></div>
         <p class="hint" id="years-note" hidden></p>
-      </article>
-      <article class="card">
-        <h2>월별 배당금</h2>
-        <p class="hint">최근 24개월, 세후 입금액</p>
-        <div class="chart-box"><canvas id="c-divs" role="img" aria-label="최근 24개월 월별 배당금"></canvas></div>
-      </article>
+      </details>
     </div>
   </section>
 
@@ -367,7 +399,7 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
       <ul class="list" id="sync-out"></ul>
     </div>
     <form class="card" id="f-snap">
-      <h2>평가액 직접 입력</h2>
+      <details class="fold-card"><summary><h2>평가액 직접 입력</h2></summary>
       <p class="hint">DC 퇴직연금 적립금이나 과거 연말 잔고를 채울 때 쓰세요. 직접 입력한 같은 날짜는 덮어써요.</p>
       <label>계좌<select name="account_id" class="acct-select" required></select></label>
       <label>기준일<input type="date" name="date" required></label>
@@ -377,9 +409,10 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
       </div>
       <button class="btn">저장</button>
       <ul class="list" id="snap-list"></ul>
+      </details>
     </form>
     <form class="card" id="f-gold" hidden>
-      <h2>금현물 보유 입력</h2>
+      <details class="fold-card"><summary><h2>금현물 보유 입력</h2></summary>
       <p class="hint">증권사 앱의 금현물 잔고에 보이는 보유량과 매입금액 합계를 넣으세요. 늘어난 만큼은 매수로 기록하고, 평가액은 매일 KRX 금 시세로 계산해요.</p>
       <label>기준일<input type="date" name="date" required></label>
       <div class="row2">
@@ -387,9 +420,10 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
         <label>매입금액 합계 (원)<input name="cost" inputmode="numeric" placeholder="2,000,000" required></label>
       </div>
       <button class="btn">저장</button>
+      </details>
     </form>
     <form class="card" id="f-tx">
-      <h2>거래 직접 입력</h2>
+      <details class="fold-card"><summary><h2>거래 직접 입력</h2></summary>
       <p class="hint">DC 부담금 입금처럼 파일이나 API로 들어오지 않는 입출금을 적어요. 출금은 양수로 적어도 자동으로 −가 붙어요.</p>
       <label>계좌<select name="account_id" class="acct-select" required></select></label>
       <div class="row2">
@@ -399,25 +433,28 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
       <label>금액 (원)<input name="amount" inputmode="numeric" required></label>
       <label>메모<input name="memo" maxlength="200" placeholder="사용자부담금입금"></label>
       <button class="btn">추가</button>
+      </details>
     </form>
     <form class="card" id="f-import">
-      <h2>파일 가져오기</h2>
+      <details class="fold-card"><summary><h2>파일 가져오기</h2></summary>
       <p class="hint" id="im-hint">증권사에서 내려받은 거래내역 파일을 올리세요. 같은 파일을 다시 올려도 중복되지 않아요.</p>
       <label>계좌<select name="account_id" class="acct-select" required></select></label>
       <label>형식<select name="fmt" id="im-fmt" required></select></label>
       <label>파일<input type="file" name="file" accept=".pdf,.xlsx,.xls,.csv,application/pdf,text/csv" required></label>
       <button class="btn">가져오기</button>
       <pre id="im-out" hidden></pre>
+      </details>
     </form>
     <form class="card" id="f-inbox">
-      <h2>화면 캡처 보내기</h2>
+      <details class="fold-card"><summary><h2>화면 캡처 보내기</h2></summary>
       <p class="hint">파일로 받을 수 없는 거래내역·잔고 화면의 스크린샷이나 화면 녹화를 서버로 보내 둡니다. 정리해서 넣는 건 나중에 한꺼번에 해요.</p>
       <label>파일 (여러 개 가능)<input type="file" name="files" accept="image/*,video/*,.pdf,.xlsx,.xls,.csv" multiple required></label>
       <button class="btn">보내기</button>
       <pre id="inbox-out" hidden></pre>
+      </details>
     </form>
     <form class="card" id="f-acct">
-      <h2>계좌 추가</h2>
+      <details class="fold-card"><summary><h2>계좌 추가</h2></summary>
       <div class="row2">
         <label>기관<select name="institution">
           <option value="kb">KB증권</option><option value="kis">한국투자증권</option><option value="toss">토스증권</option>
@@ -427,12 +464,14 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
       <label>계좌 ID<input name="id" required maxlength="64" pattern="[\w.:@\-]+" placeholder="hana:dc"></label>
       <label>이름<input name="name" required maxlength="60" placeholder="하나은행 DC 퇴직연금"></label>
       <button class="btn">추가</button>
+      </details>
     </form>
     <form class="card" id="f-del-acct">
-      <h2>계좌 삭제</h2>
+      <details class="fold-card"><summary><h2>계좌 삭제</h2></summary>
       <p class="hint">계좌와 그 계좌의 거래·평가액을 모두 지워요. 되돌릴 수 없어요. 증권사 API로 동기화되는 계좌는 .env에서 그 증권사 키를 먼저 지워야 지울 수 있어요.</p>
       <label>계좌<select name="account_id" class="acct-select" required></select></label>
       <button class="btn danger">삭제</button>
+      </details>
     </form>
     <div class="card" id="logout-card" hidden>
       <h2>로그아웃</h2>
@@ -458,7 +497,7 @@ details.fire-fold > summary { font-size: 15px; font-weight: 700; padding: 0; }
     <div class="topbar"><h1 style="margin:0">FIRE</h1></div>
     <p class="hint" style="margin:8px 2px 0">목표 나이에 원하는 생활비로 은퇴하려면 얼마나, 어떤 종목을 사야 하는지 계산해요. 투자 권유가 아닌 가정에 따른 계산이에요.</p>
     <div id="fire-out"></div>
-    <form class="card" id="f-fire"></form>
+    <details class="card fire-fold" id="fire-plan"><summary>계획 수정</summary><form id="f-fire"></form></details>
   </section>
 </main>
 
@@ -692,7 +731,7 @@ function renderHome(s) {
   const oldest = s.accounts.map(a => a.as_of).filter(Boolean).sort()[0];  // total adds each account's latest value
   const rate = usdRate();
   $('#asof').textContent = `기준일 ${kdate(s.as_of)} · 계좌 ${s.accounts.length}개` +
-    (oldest && oldest < s.as_of ? ` · 가장 오래된 평가액 ${kdate(oldest)}` : '') +
+    (oldest && days(oldest, s.as_of) > 7 ? ` · 가장 오래된 평가액 ${kdate(oldest)}` : '') +  // a week old: worth a look (the rows badge it too)
     (rate ? ` · $1 = ${Math.round(rate).toLocaleString('ko-KR')}원 (${s.fx.USD.date.slice(5).replace('-', '/')} 증권사 환율)` : '');
   const warns = [...new Set([...(s.ytd?.warnings || []), ...(s.ttm?.warnings || [])])];
   const sy = s.sync, failed = sy?.failed || [];  // the PC's last sync (sync.py), pushed with the summary in cloud mode
@@ -731,14 +770,10 @@ const noPeriod = (s, since, none) => s.accounts.some(a => a.as_of > since) ? '�
 
 function growthCard(p, s) {
   if (!p) return `<div class="card-head"><h2>올해 자산 증식</h2></div><p class="hint">${noPeriod(s, s.as_of.slice(0, 4) - 1 + '-12-31', '올해 평가액 기록이 아직 없어요.')}</p>`;
-  const max = Math.max(Math.abs(p.net_flow), Math.abs(p.gain)) || 1;
   return `<div class="card-head"><h2>올해 자산 증식</h2><span class="tag-muted">${p.partial ? kdate(p.eff_start) : '1월 1일'}부터</span></div>
     <div class="growth-hero"><span class="v ${tone(p.growth)} num">${won(p.growth, true)}</span>${p.growth_rate != null ? `<span class="growth-chip ${tone(p.growth_rate)} num">${apct(p.growth_rate)}</span>` : ''}</div>
-    <div class="bar-row"><div class="bar-row-top"><span>순입금</span><b class="num">${won(p.net_flow, true)}</b></div>
-      <div class="track"><i class="fill-neutral" style="width:${(Math.abs(p.net_flow) / max * 100).toFixed(1)}%"></i></div></div>
-    <div class="bar-row"><div class="bar-row-top"><span>투자수익</span><b class="${tone(p.gain)} num">${won(p.gain, true)}</b></div>
-      <div class="track"><i class="${p.gain < 0 ? 'fill-down' : 'fill-up'}" style="width:${(Math.abs(p.gain) / max * 100).toFixed(1)}%"></i></div></div>
-    <p class="hint">${p.partial ? '올해 기록을 시작해 처음 평가액을 순입금으로 봤어요. ' : ''}투자수익률은 입출금 시점을 반영한 수정 디츠 방식이에요.</p>`;
+    <p class="dv-sub">순입금 <b class="num">${won(p.net_flow, true)}</b>, 투자수익 <b class="${tone(p.gain)} num">${won(p.gain, true)}</b></p>
+    ${p.partial ? '<p class="hint">올해 기록을 시작해 처음 평가액을 순입금으로 봤어요.</p>' : ''}`;
 }
 
 function periodFor(s, key) {
@@ -763,19 +798,22 @@ function returnsCard(s) {
     : `<p class="hint">배당이 ${esc(qualifier)} 수익률을 <b class="mint">${pctp(dc)}</b> ${verb} · 가격만 보면 ${apct(ex)}</p>`;
   // 환율 무시 (달러 기준): null when the demo/ledger has no fx history reaching this period (see metrics.with_usd)
   const fx = p.fx_effect, fxArrow = fx > 0 ? '▲' : fx < 0 ? '▼' : '';
-  const usdBlock = p.return_usd == null ? '' : `<div class="inset-row"><span>달러 기준</span><b class="${tone(p.return_usd)} num">${apct(p.return_usd)}</b></div>
-    <p class="hint">환율 영향 <b class="${tone(fx)} num">${fxArrow}${pctp(fx)}</b> · 달러 기준은 평가액·입출금을 그날 환율로 달러로 바꿔 계산해요</p>`;
-  return `<div class="card-head"><h2>수익률</h2><span class="tag-muted">배당 반영 여부로 나눠 봐요</span></div>
+  const usdBlock = p.return_usd == null ? '' : `<div class="inset-row"><span>달러 기준</span><b class="${tone(p.return_usd)} num">${apct(p.return_usd)}</b></div>`;
+  const fxNote = p.return_usd == null ? '' : `<p class="hint">환율 영향 <b class="${tone(fx)} num">${fxArrow}${pctp(fx)}</b> · 달러 기준은 평가액·입출금을 그날 환율로 달러로 바꿔 계산해요</p>`;
+  return `<div class="card-head"><h2>수익률</h2></div>
     <div class="chips">${chips.map(([k, l]) => `<button type="button" class="chip${k === state.retPeriod ? ' on' : ''}" aria-pressed="${k === state.retPeriod}" data-period="${esc(k)}">${esc(l)}</button>`).join('')}</div>
     <div class="stat-duo">
-      <div class="stat-tile"><div class="stat-label">배당 포함</div><div class="stat-value ${tone(p.return)} num">${apct(p.return)}</div><div class="stat-caption">총수익률 · 배당 포함</div></div>
-      <div class="stat-tile"><div class="stat-label">배당 제외</div><div class="stat-value ${tone(ex)} num">${apct(ex)}</div><div class="stat-caption">가격 변동만 반영</div></div>
+      <div class="stat-tile"><div class="stat-label">배당 포함</div><div class="stat-value ${tone(p.return)} num">${apct(p.return)}</div></div>
+      <div class="stat-tile"><div class="stat-label">배당 제외</div><div class="stat-value ${tone(ex)} num">${apct(ex)}</div></div>
     </div>
-    ${p.return_annualized != null ? `<div class="inset-row"><span>연환산 페이스</span><b class="${tone(p.return_annualized)} num">${apct(p.return_annualized)}</b></div>` : ''}
     ${usdBlock}
-    ${insight}
-    <p class="hint">투자수익률은 입출금 시점을 반영한 수정 디츠 방식이에요.</p>`;
+    <details class="fold"${state.retFold ? ' open' : ''}><summary>자세히</summary>
+      ${p.return_annualized != null ? `<div class="inset-row"><span>연환산 페이스</span><b class="${tone(p.return_annualized)} num">${apct(p.return_annualized)}</b></div>` : ''}
+      ${fxNote}${insight}
+      <p class="hint">투자수익률은 입출금 시점을 반영한 수정 디츠 방식이에요. 배당 제외는 가격 변동만 본 수익률이에요.</p>
+    </details>`;
 }
+$('#returns').addEventListener('toggle', e => { state.retFold = e.target.open; }, true);  // kept when a chip redraws the card
 $('#returns').addEventListener('click', e => {
   const b = e.target.closest('.chip[data-period]');
   if (!b || !state.summary) return;
@@ -784,28 +822,29 @@ $('#returns').addEventListener('click', e => {
   $(`#returns .chip[data-period="${CSS.escape(state.retPeriod)}"]`)?.focus();
 });
 
+// home: what dividends came to, in one line that opens the 배당 tab (which has the months, the assets and the payers)
 function dividendCard(s) {
   const t = s.ttm, dp = s.dividend_payers;
   const t12 = t ? (t.partial ? kdate(t.eff_start) + '부터' : '최근 12개월') : null;
   if (!t && !dp) return `<div class="card-head"><h2>배당</h2></div><p class="hint">${noPeriod(s, s.as_of.slice(0, 4) - 1 + s.as_of.slice(4), '최근 12개월 평가액 기록이 없어요.')}</p>`;
+  return `<div class="card-head"><h2>배당</h2><button type="button" class="tbtn" data-go="divs">자세히</button></div>
+    <p class="dv-sub">${t ? `${t12} 세후 <b class="num">${won(t.dividends)}</b>` : ''}${t && dp ? ' · ' : ''}${
+      dp ? `예상 연 <b class="num">${won(dp.annual_krw)}</b> (배당수익률 <b class="mint">${pct(dp.yield, false)}</b>)` : ''}</p>`;
+}
+
+// 배당 tab: the payers held now, what they would pay in a year (payers.py), top five
+function payersCard(dp) {
   // symbol has Latin letters ("AAPL") -> use it; a Korean/DC numeric code ("005930", "438100") gives a meaningless
   // monogram, so fall back to the first characters of the name ("삼성전자" -> "삼성")
   const mono = p => { const sym = String(p.symbol || ''); return esc(/[A-Za-z]/.test(sym) ? sym.slice(0, 2).toUpperCase() : String(p.name || '').slice(0, 2)); };
-  if (!dp) return `<div class="card-head"><h2>배당</h2><span class="tag-muted">${t12}</span></div>
-    <div class="hero" style="padding:8px 0 0"><div class="stat-label">${t12} 수령</div><div class="stat-value mint num" style="font-size:32px;margin-top:6px">${won(t.dividends)}</div></div>
-    <p class="hint">보유 탭에서 잔고를 불러오면 종목별 예상 배당을 보여 드려요.</p>`;
   const shown = dp.positions?.slice(0, 5) || [], rest = (dp.positions?.length || 0) - shown.length;
-  return `<div class="card-head"><h2>배당</h2><span class="tag-muted">보유 배당주 기준</span></div>
-    <div class="hero" style="padding:8px 0 0"><div class="stat-label">예상 연 배당금</div><div class="stat-value mint num" style="font-size:32px;margin-top:6px">${won(dp.annual_krw)}</div></div>
-    <div class="stat-duo">
-      <div class="stat-tile"><div class="stat-label">배당수익률</div><div class="stat-value mint num">${pct(dp.yield, false)}</div></div>
-      ${t ? `<div class="stat-tile"><div class="stat-label">${t12} 수령</div><div class="stat-value num" style="font-size:19px">${won(t.dividends)}</div></div>` : ''}
-    </div>
+  return `<article class="card"><div class="card-head"><h2>보유 배당주</h2><span class="tag-muted">${dp.as_of ? kdate(String(dp.as_of).slice(0, 10)) + ' 기준' : ''}</span></div>
+    <p class="dv-sub">예상 연 배당금 <b class="num">${won(dp.annual_krw)}</b> · 배당수익률 <b class="mint">${pct(dp.yield, false)}</b></p>
     ${shown.length ? `<div class="div-list">${shown.map(p => `<div class="div-row"><div class="avatar" aria-hidden="true">${mono(p)}</div>
         <div class="div-name"><b>${esc(p.name)}</b><small>${esc(p.symbol)}</small></div>
-        <div class="div-right"><div class="div-val num">${won(p.value_krw)}</div>
-          <div class="div-sub num">연 ${won(p.annual_div_krw)} <span class="yield-tag">${pct(p.yield, false)}</span></div></div></div>`).join('')}</div>` : ''}
-    <p class="hint">${dp.as_of ? kdate(String(dp.as_of).slice(0, 10)) + ' 기준 · ' : ''}배당 상위 ${shown.length}종목${rest > 0 ? ` · 외 ${rest}종목` : ''} · 세후 입금액 기준 · 배당수익률은 최근 12개월 분배 기준</p>`;
+        <div class="div-right"><div class="div-val num">연 ${won(p.annual_div_krw)}</div>
+          <div class="div-sub num"><span class="yield-tag">${pct(p.yield, false)}</span></div></div></div>`).join('')}</div>` : ''}
+    ${rest > 0 ? `<p class="hint">외 ${rest}종목 · 세후, 최근 12개월 분배 기준</p>` : '<p class="hint">세후, 최근 12개월 분배 기준</p>'}</article>`;
 }
 
 function sinceCard(s) {
@@ -823,13 +862,14 @@ function sinceCard(s) {
 function accountRow(a, asOf) {
   const inst = INST[a.institution] || a.institution, r = a.ytd;
   const late = a.as_of ? days(a.as_of, asOf) : 0;
-  const sub = r ? `올해 <b class="${tone(r.return)}">${apct(r.return)}</b> · 배당 제외 <b class="${tone(exDiv(r))}">${apct(exDiv(r))}</b>` : '';
+  // one span a figure: the line wraps between figures, never inside one
+  const sub = r ? `<span>올해 <b class="${tone(r.return)}">${apct(r.return)}</b></span> · <span>배당 제외 <b class="${tone(exDiv(r))}">${apct(exDiv(r))}</b></span>${
+    r.return_usd != null ? ` · <span>달러 기준 <b class="${tone(r.return_usd)}">${apct(r.return_usd)}</b></span>` : ''}` : '';
   return `<div class="acct-row"><div class="acct-top"><div class="avatar" aria-hidden="true">${esc(inst.slice(0, 2))}</div>
     <div class="acct-grow"><div class="acct-name">${esc(a.name)}</div><div class="acct-meta">${esc(inst)}${a.kind === 'pension' ? ' · 연금' : ''}</div></div>
     <div class="acct-right"><div class="acct-val num">${won(a.value)}</div>
       <div class="acct-meta">${a.as_of ? a.as_of.slice(5).replace('-', '.') + ' 기준' : '평가액 없음'}${late > 7 ? `<span class="badge">${late}일 전</span>` : ''}</div></div></div>
-    ${sub ? `<div class="acct-sub num">${sub}</div>` : ''}
-    ${r?.return_usd != null ? `<div class="acct-sub num">달러 기준 <b class="${tone(r.return_usd)}">${apct(r.return_usd)}</b></div>` : ''}</div>`;
+    ${sub ? `<div class="acct-sub num">${sub}</div>` : ''}</div>`;
 }
 
 // Chart values go in a line above the chart (where the legend was) instead of a box over it: the box hid the graph, and on
@@ -914,22 +954,21 @@ function drawCharts(s) {
     { type: 'bar', label: '배당 기여', data: ys.map(y => divContrib(y)), backgroundColor: c('s3'), borderRadius: 4, borderColor: c('card'), borderWidth: 1, stack: 'r', order: 1, maxBarThickness: 36 },
   ] }, options: opts(apct, { stacked: true, tooltip: { footer: xs => '투자수익률 ' + apct(ys[xs[0].dataIndex].return) } }) });
 
-  const [y0, m0] = s.as_of.split('-').map(Number), months = [];
-  for (let i = 23; i >= 0; i--) { const d = new Date(y0, m0 - 1 - i, 1); months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); }
-  draw('c-divs', { type: 'bar', data: { labels: months.map(m => m.slice(2).replace('-', '.')), datasets: [
-    { label: '배당금', data: months.map(m => s.dividends_by_month[m] || 0), backgroundColor: c('mint'), borderRadius: 4, maxBarThickness: 18 },
-  ] }, options: opts(won) });
 }
 
 // 배당 tab (summary.dividend_rows, dividends.py): months x assets, after tax and before it, in won or in the dollars
-// actually paid ($ mode shows the rows' own USD, not won at today's rate). The period's totals, its months stacked by
-// asset (a tap picks a month), and that month's or the period's assets as a pie. Colours follow the period's ranking,
-// so an asset keeps one colour in the chart and the pie.
+// actually paid ($ mode shows the rows' own USD, not won at today's rate). It reads top-down in three steps: the
+// period (chips), its total in one sentence, then one card where the months chart picks a month (a tap, or ‹ ›) and
+// the assets of that month, or of the whole period, sit beside a donut. Notes wait in a fold. Colours follow the
+// period's ranking, so an asset keeps one colour in the chart and the donut.
 const DV_PERIODS = { ttm: '최근 12개월', ytd: '올해', all: '전체' };
 const DV_SLOTS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
 const ym = (y, m) => { const d = new Date(y, m - 1, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const dvVal = x => usdRate() ? (view.gross ? x.gross_usd : x.usd) : (view.gross ? x.gross_krw : x.krw);
 const dvMoney = (v, signed) => wonAt(v, signed, usdRate() ? 1 : null);
+const dvShort = v => usdRate() || view.hide ? shortAt(v, usdRate() ? 1 : null)  // the donut's centre: 8.5만원, 296만원
+  : (Math.abs(v) >= 1e8 ? +(v / 1e8).toFixed(1) + '억' : Math.abs(v) >= 1e4 ? +(v / 1e4).toFixed(Math.abs(v) < 1e6 ? 1 : 0) + '만' : Math.round(v)) + '원';
+const dvLabel = m => `${m.slice(0, 4) !== state.summary.as_of.slice(0, 4) ? m.slice(2, 4) + '년 ' : ''}${+m.slice(5)}월`;  // the year only when it is not this year's
 function dvMonths(s, period) {
   const end = s.as_of.slice(0, 7), [y, m] = end.split('-').map(Number);
   const first = period === 'all' ? s.dividend_rows[0].month : period === 'ytd' ? `${y}-01` : ym(y, m - 11);
@@ -944,91 +983,115 @@ function renderDivs() {
   applyView();
   const rows = s.dividend_rows || [];
   if (!rows.length) {
-    box.innerHTML = '<article class="card"><h2>배당</h2><p class="hint">배당 기록이 아직 없어요. 증권사를 동기화하거나 입력 탭에서 거래내역서를 넣으면 생겨요.</p></article>';
+    box.innerHTML = '<article class="card"><h2>배당</h2><p class="hint">배당 기록이 아직 없어요. 증권사를 동기화하거나 입력 탭에서 거래내역서를 넣으면 생겨요.</p></article>'
+      + (s.dividend_payers ? payersCard(s.dividend_payers) : '');
     return;
   }
   const period = state.dvPeriod ||= 'ttm', months = dvMonths(s, period), inP = rows.filter(x => months.includes(x.month));
-  if (!months.includes(state.dvMonth)) state.dvMonth = null;
   const usd = !!usdRate(), tot = k => inP.reduce((t, x) => t + (x[k] || 0), 0);
-  const net = tot(usd ? 'usd' : 'krw'), gross = tot(usd ? 'gross_usd' : 'gross_krw'), paid = new Set(inP.map(x => x.month)).size;
+  const net = tot(usd ? 'usd' : 'krw'), gross = tot(usd ? 'gross_usd' : 'gross_krw');
   const by = {};
   for (const x of inP) by[x.name] = (by[x.name] || 0) + (dvVal(x) || 0);
   state.dvColors = Object.fromEntries(Object.keys(by).filter(n => by[n] > 0).sort((a, b) => by[b] - by[a]).map((n, i) => [n, DV_SLOTS[i] || 'neutral']));
-  box.innerHTML = `<article class="card">
-      <div class="card-head"><h2>받은 배당</h2><span class="tag-muted">${usd ? '달러' : '원화'}</span></div>
-      <div class="chips" id="dv-period">${Object.entries(DV_PERIODS).map(([k, l]) =>
-        `<button type="button" class="chip${k === period ? ' on' : ''}" aria-pressed="${k === period}" data-dvp="${k}">${l}</button>`).join('')}</div>
-      <div class="hero" style="padding:12px 0 0"><div class="stat-label">세후 (입금된 돈)</div><div class="stat-value mint num" style="font-size:30px;margin-top:6px">${dvMoney(net)}</div></div>
-      <div class="stat-duo">
-        <div class="stat-tile"><div class="stat-label">세전</div><div class="stat-value num" style="font-size:19px">${dvMoney(gross)}</div></div>
-        <div class="stat-tile"><div class="stat-label">원천징수${gross > 0 ? ' ' + pct((gross - net) / gross, false) : ''}</div><div class="stat-value num" style="font-size:19px">${dvMoney(gross - net)}</div></div>
-      </div>
-      <p class="hint">월평균 세후 <b class="num">${dvMoney(net / months.length)}</b> · ${months.length}개월 중 ${paid}개월 입금${
-        inP.some(x => x.flat) ? '<br>세금 기록이 없는 배당(연금 계좌 등)은 세전과 세후를 같게 셌어요.' : ''}${
-        usd ? '<br>달러는 실제로 받은 달러예요. 원화로 받은 배당만 그날 환율로 바꿨어요.' : ''}</p>
+  if (!months.includes(state.dvMonth)) state.dvMonth = months.findLast(m => inP.some(x => x.month === m)) || months.at(-1);
+  const notes = ['배당이 계좌에 들어온 날로 달을 나눠요.', '세전은 원천징수(미국 배당은 보통 15%) 전 금액이에요.',
+    '달러는 실제로 받은 달러예요. 원화로 받은 배당만 그날 환율로 바꿨어요.',
+    ...(inP.some(x => x.flat) ? ['세금 기록이 없는 배당(연금 계좌 등)은 세전과 세후를 같게 셌어요.'] : []),
+    ...(inP.some(x => x.name === '세금 정산') ? ["'세금 정산'은 증권사가 세금을 돌려주거나 더 뗀 금액이에요."] : [])];
+  box.innerHTML = `<div class="chips dv-period" id="dv-period">${Object.entries(DV_PERIODS).map(([k, l]) =>
+      `<button type="button" class="chip${k === period ? ' on' : ''}" aria-pressed="${k === period}" data-dvp="${k}">${l}</button>`).join('')}</div>
+    <article class="card">
+      <div class="stat-label">세후로 받은 배당</div>
+      <div class="dv-hero mint num">${dvMoney(net)}</div>
+      <p class="dv-sub">세전 <b class="num">${dvMoney(gross)}</b>에서 세금 <b class="num">${dvMoney(gross - net)}</b>${gross > 0 ? `(${pct((gross - net) / gross, false)})` : ''}을 뗐어요</p>
+      <p class="dv-sub">한 달 평균 <b class="num">${dvMoney(net / months.length)}</b></p>
     </article>
-    <article class="card"><div class="card-head"><h2>월별 배당</h2><span class="tag-muted">${view.gross ? '세전' : '세후'}</span></div>
-      <div class="chart-box"><canvas id="c-dv" role="img" aria-label="월별 배당금, 종목별"></canvas></div>
-      <p class="hint">막대를 누르면 그 달의 종목별 비중을 아래에서 보여 드려요.</p></article>
-    <article class="card" id="dv-pie-card"></article>`;
+    <article class="card">
+      <div class="dv-head"><h2>월별 배당</h2><span class="tag-muted">${view.gross ? '세전' : '세후'}</span>
+        <div class="dv-step"><button type="button" data-dvstep="-1" aria-label="이전 달">‹</button><span id="dv-month" class="num"></span><button type="button" data-dvstep="1" aria-label="다음 달">›</button></div></div>
+      <div class="chart-box dv-chart"><canvas id="c-dv" role="img" aria-label="월별 배당금, 종목별"></canvas></div>
+      <div id="dv-break"></div>
+    </article>
+    ${s.dividend_payers ? payersCard(s.dividend_payers) : ''}
+    <details class="card fire-fold"><summary>계산 기준</summary><ul class="fire-notes">${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>`;
+  state.dvList = months;
   drawDivMonths(months, inP);
-  renderDivPie();
+  renderDivBreak();
 }
 
 function drawDivMonths(months, inP) {
   state.charts['c-dv']?.destroy();
   if (!window.Chart) { $('#c-dv').parentNode.innerHTML = '<p class="hint">차트를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
   const cs = getComputedStyle(document.documentElement), c = n => cs.getPropertyValue('--' + n).trim();
+  const fade = hex => `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',')},.28)`;
   const top = Object.keys(state.dvColors).filter(n => state.dvColors[n] !== 'neutral');
-  // null, not 0, for a month an asset paid nothing: the readout then names only the assets that paid
   const series = pick => months.map(m => inP.filter(x => x.month === m && pick(x.name)).reduce((t, x) => t + (dvVal(x) || 0), 0) || null);
-  const sets = top.map(n => ({ label: n, data: series(x => x === n), backgroundColor: c(state.dvColors[n]) }));
-  if (inP.some(x => !top.includes(x.name))) sets.push({ label: '그 밖', data: series(x => !top.includes(x)), backgroundColor: c('neutral') });
-  const last = months.findLastIndex((_, i) => sets.some(d => d.data[i] != null));
+  const sets = top.map(n => ({ label: n, data: series(x => x === n), color: c(state.dvColors[n]) }));
+  if (inP.some(x => !top.includes(x.name))) sets.push({ label: '그 밖', data: series(x => !top.includes(x)), color: c('neutral') });
   state.charts['c-dv'] = new Chart($('#c-dv'), { type: 'bar',
-    data: { labels: months.map(m => m.slice(2).replace('-', '.')),
-      datasets: sets.map(d => ({ ...d, borderRadius: 3, borderColor: c('card'), borderWidth: 1, maxBarThickness: 22 })) },
-    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, restAt: last < 0 ? undefined : last,
-      onClick: (e, els) => { if (els.length) { state.dvMonth = months[els[0].index]; renderDivPie(); } },
-      plugins: { tooltip: { filter: x => x.parsed.y != null, callbacks: { label: x => dvMoney(x.parsed.y),
-        footer: xs => xs.length > 1 ? '합계 ' + dvMoney(xs.reduce((t, x) => t + x.parsed.y, 0)) : '' } } },
-      scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } },
+    data: { labels: months.map(m => +m.slice(5) === 1 ? m.slice(2, 4) + '.1' : String(+m.slice(5))),
+      // the picked month in full colour, the rest faded: the donut below is that month
+      datasets: sets.map(d => ({ label: d.label, data: d.data, borderRadius: 3, borderColor: c('card'), borderWidth: 1, maxBarThickness: 20,
+        backgroundColor: x => months[x.dataIndex] === state.dvMonth ? d.color : fade(d.color) })) },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      onClick: (e, els) => { if (els.length) dvPick(months[els[0].index]); },
+      plugins: { tooltip: { external: () => {} } },  // no readout line: a tap picks the month the card below shows
+      scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false } },
         y: { stacked: true, grid: { color: c('line') }, border: { display: false },
-          ticks: { maxTicksLimit: 5, callback: v => shortAt(v, usdRate() ? 1 : null) } } } } });
+          ticks: { maxTicksLimit: 4, callback: v => shortAt(v, usdRate() ? 1 : null) } } } } });
 }
 
-function renderDivPie() {
-  const s = state.summary, m = state.dvMonth, months = dvMonths(s, state.dvPeriod), box = $('#dv-pie-card');
+function dvPick(m, scope = 'month') {
+  state.dvMonth = m; state.dvScope = scope;
+  state.charts['c-dv']?.update('none');
+  renderDivBreak();
+}
+
+function renderDivBreak() {
+  const s = state.summary, m = state.dvMonth, months = state.dvList, scope = state.dvScope ||= 'month', box = $('#dv-break');
+  const i = months.indexOf(m);
+  $('#dv-month').textContent = dvLabel(m);
+  $('[data-dvstep="-1"]').disabled = i <= 0; $('[data-dvstep="1"]').disabled = i >= months.length - 1;
   const by = {};
-  for (const x of s.dividend_rows) if (m ? x.month === m : months.includes(x.month)) by[x.name] = (by[x.name] || 0) + (dvVal(x) || 0);
+  for (const x of s.dividend_rows) if (scope === 'month' ? x.month === m : months.includes(x.month)) by[x.name] = (by[x.name] || 0) + (dvVal(x) || 0);
   const items = Object.entries(by).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), total = items.reduce((t, [, v]) => t + v, 0);
-  const out = Object.entries(by).filter(([, v]) => v < 0);  // a tax re-withheld that month: no slice, named below
-  const key = n => state.dvColors[n] || 'neutral', title = m ? `${+m.slice(0, 4)}년 ${+m.slice(5)}월` : DV_PERIODS[state.dvPeriod];
-  const pie = items.length > 6 ? [...items.slice(0, 5), [`그 밖 ${items.length - 5}종목`, items.slice(5).reduce((t, [, v]) => t + v, 0), 'neutral']] : items;
-  box.innerHTML = `<div class="card-head"><h2>${esc(title)} 종목별</h2><span class="tag-muted">${view.gross ? '세전' : '세후'}</span></div>
-    ${m ? `<div class="chips"><button type="button" class="chip" data-dvm="">${DV_PERIODS[state.dvPeriod]} 전체 보기</button></div>` : ''}
-    ${items.length ? `<div class="pie-wrap"><canvas id="c-dv-pie" role="img" aria-label="${esc(title)} 종목별 배당 비중"></canvas></div>
-    <ul class="pie-legend">${items.map(([n, v]) => `<li><i style="background:var(--${key(n)})"></i><span class="nm">${esc(n)}</span>
-      <b class="num">${pct(v / total, false)}</b><span class="sub num">${dvMoney(v)}</span></li>`).join('')}</ul>
-    <p class="hint">합계 <b class="num">${dvMoney(total)}</b>${out.length ? ` · 비중에서 뺀 항목: ${out.map(([n, v]) => `${esc(n)} ${dvMoney(v, true)}`).join(', ')}` : ''}</p>`
-    : '<p class="hint">이 기간에 받은 배당이 없어요.</p>'}`;
+  const out = Object.entries(by).filter(([, v]) => v < 0);  // tax re-withheld: no slice, named under the list
+  const key = n => state.dvColors[n] || 'neutral', shown = items.length > 5 ? items.slice(0, 4) : items, rest = items.slice(shown.length);
+  const li = ([n, v]) => `<li><i style="background:var(--${key(n)})"></i><span class="nm">${esc(n)}</span><b class="num">${pct(v / total, false)}</b><small class="num">${dvMoney(v)}</small></li>`;
+  const pie = rest.length ? [...shown, ['그 밖', rest.reduce((t, [, v]) => t + v, 0), 'neutral']] : shown;
+  box.innerHTML = `<div class="chips dv-scope">${[['month', dvLabel(m)], ['period', DV_PERIODS[state.dvPeriod] + ' 전체']].map(([k, l]) =>
+      `<button type="button" class="chip${k === scope ? ' on' : ''}" aria-pressed="${k === scope}" data-dvscope="${k}">${esc(l)}</button>`).join('')}</div>
+    ${items.length ? `<div class="dv-split">
+      <div class="pie-wrap"><canvas id="c-dv-pie" role="img" aria-label="종목별 배당 비중"></canvas>
+        <div class="dv-center"><span>합계</span><b class="num">${dvShort(total)}</b></div></div>
+      <div><ul class="dv-legend">${shown.map(li).join('')}</ul>
+        ${rest.length ? `<details class="dv-more"><summary><i style="background:var(--neutral)"></i><span class="nm">그 밖 ${rest.length}종목</span><b class="num">${pct(pie.at(-1)[1] / total, false)}</b></summary>
+          <ul class="dv-legend">${rest.map(li).join('')}</ul></details>` : ''}</div></div>
+      ${out.length ? `<p class="hint">${out.map(([n, v]) => `${esc(n)} ${dvMoney(v, true)}`).join(', ')}은 비중에서 뺐어요.</p>` : ''}`
+    : `<p class="hint">${scope === 'month' ? esc(dvLabel(m)) + '에는' : '이 기간에'} 받은 배당이 없어요.</p>`}`;
   state.charts['c-dv-pie']?.destroy();
-  if (!items.length) return;
-  if (!window.Chart) { $('#dv-pie-card .pie-wrap').innerHTML = '<p class="hint">차트를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
+  if (!items.length || !window.Chart) return;
   const cs = getComputedStyle(document.documentElement), c = n => cs.getPropertyValue('--' + n).trim();
   state.charts['c-dv-pie'] = new Chart($('#c-dv-pie'), { type: 'doughnut',
     data: { labels: pie.map(x => x[0]), datasets: [{ data: pie.map(x => x[1]), backgroundColor: pie.map(x => c(x[2] || key(x[0]))),
-      borderColor: c('card'), borderWidth: 2, hoverOffset: 4 }] },
-    options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
+      borderColor: c('card'), borderWidth: 2, hoverOffset: 3 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '64%',
       plugins: { tooltip: { callbacks: { label: x => pct(x.parsed / total, false), footer: xs => dvMoney(xs[0].parsed) } } } } });
 }
 $('#dv-body').addEventListener('click', e => {
-  const p = e.target.closest('[data-dvp]');
+  const p = e.target.closest('[data-dvp]'), st = e.target.closest('[data-dvstep]'), sc = e.target.closest('[data-dvscope]');
   if (p) {
     state.dvPeriod = p.dataset.dvp; state.dvMonth = null;
     renderDivs();
     $(`#dv-period .chip[data-dvp="${p.dataset.dvp}"]`)?.focus();
-  } else if (e.target.closest('[data-dvm]')) { state.dvMonth = null; renderDivPie(); }
+  } else if (st) {
+    const l = state.dvList, i = l.indexOf(state.dvMonth) + +st.dataset.dvstep;
+    if (l[i]) dvPick(l[i]);
+    if (st.disabled) $(`[data-dvstep="${-st.dataset.dvstep}"]`).focus();  // the end of the months: keep the keyboard on the stepper
+  } else if (sc) {
+    dvPick(state.dvMonth, sc.dataset.dvscope);
+    $(`.dv-scope .chip[data-dvscope="${sc.dataset.dvscope}"]`)?.focus();
+  }
 });
 
 // holdings: live positions per account (GET /api/holdings, cached 60 s server-side)
@@ -1072,18 +1135,22 @@ function renderHoldings() {
   const pie = rows.length > 6 && by === 'stock'
     ? [...rows.slice(0, 5), { name: `그 밖 ${rows.length - 5}종목`, total_krw: sum(rows.slice(5), 'total_krw'), key: 'neutral' }] : rows;
   const tabs = Object.entries(PIE_BY).filter(([k]) => views[k].length), missing = accts.filter(a => a.error).map(a => a.name);
+  const shown = rows.length > 6 ? rows.slice(0, 5) : rows, more = rows.slice(shown.length);
+  const li = a => `<li><i style="background:var(--${a.key})"></i><span class="nm">${esc(a.name)}</span><b class="num">${pct(a.total_krw / total, false)}</b><small class="num">${won(a.total_krw)}</small></li>`;
   const t = new Date(h.fetched_at);
   box.innerHTML = `<article class="card">
       <div class="tag-muted">전체 계좌</div><div class="hero-value num" style="font-size:30px;margin-top:6px">${won(all)}</div>
       <div class="hero-meta">${t.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 조회 · 계좌 ${accts.length}개</div>
       ${tabs.length > 1 ? `<div class="chips" id="pie-by">${tabs.map(([k, l]) =>
         `<button type="button" class="chip${k === by ? ' on' : ''}" aria-pressed="${k === by}" data-pie="${k}">${l}</button>`).join('')}</div>` : ''}
-      ${pie.length ? `<div class="pie-wrap"><canvas id="c-pie" role="img" aria-label="${PIE_BY[by]} 평가액 비중"></canvas></div>
+      ${pie.length ? `<div class="dv-split"><div class="pie-wrap"><canvas id="c-pie" role="img" aria-label="${PIE_BY[by]} 평가액 비중"></canvas></div>
+        <div><ul class="dv-legend">${shown.map(li).join('')}</ul>${more.length ? `<details class="dv-more"><summary><i style="background:var(--neutral)"></i>
+          <span class="nm">그 밖 ${more.length}종목</span><b class="num">${pct(sum(more, 'total_krw') / total, false)}</b></summary><ul class="dv-legend">${more.map(li).join('')}</ul></details>` : ''}</div></div>
       ${by === 'stock' ? `<p class="hint">종목 합계 <b class="num">${won(total)}</b> · 전체 계좌의 ${pct(total / all, false)}${missing.length
-        ? `<br>잔고를 못 읽은 계좌는 빠져 있어요: ${missing.map(esc).join(', ')}` : ''}</p>` : ''}
-      <ul class="pie-legend">${rows.map(a => `<li><i style="background:var(--${a.key})"></i><span class="nm">${esc(a.name)}</span>
-        <b class="num">${pct(a.total_krw / total, false)}</b><span class="sub num">${won(a.total_krw)}</span></li>`).join('')}</ul>` : '<p class="hint">평가액이 있는 계좌가 아직 없어요.</p>'}
-    </article><article class="card" id="cmp-card"></article>` + accts.map(holdingCard).join('');
+        ? `<br>잔고를 못 읽은 계좌는 빠져 있어요: ${missing.map(esc).join(', ')}` : ''}</p>` : ''}` : '<p class="hint">평가액이 있는 계좌가 아직 없어요.</p>'}
+    </article>` + accts.filter(a => a.source === 'live').map(holdingCard).join('') + otherAccounts(accts.filter(a => a.source !== 'live'))
+    + `<details class="card fire-fold" id="cmp-fold"${state.cmpOpen ? ' open' : ''}><summary>다른 종목과 비교</summary><div id="cmp-card"></div></details>`;
+  $('#cmp-fold').addEventListener('toggle', e => { state.cmpOpen = e.target.open; if (e.target.open) state.charts['c-cmp']?.resize(); });
   if (pie.length) drawPie(pie, total);
   renderCompare();
 }
@@ -1110,6 +1177,15 @@ function atTodayFx(p) {
   return { pnl: p.pnl_local * r, cost: p.cost_local * r, rate: p.pnl_local_rate, fx: true };
 }
 
+// accounts no broker API answers for (a pension, gold entered by hand) or whose live read failed: their last valuation
+function otherAccounts(accts) {
+  if (!accts.length) return '';
+  return `<article class="card"><h2>그 밖 계좌</h2>${accts.map(a => `<div class="pos-row"><div class="pos-grow"><div class="pos-name">${esc(a.name)}</div>
+      <div class="pos-meta">${esc(INST[a.institution] || a.institution)} · ${a.as_of ? kdate(a.as_of) + ' 평가액' : '평가액 기록이 없어요'}</div>
+      ${a.error ? `<div class="pos-meta" style="color:var(--warn)">실시간 조회 실패: ${esc(a.error)}</div>` : ''}</div>
+    <div class="pos-right"><div class="pos-val num">${won(a.total_krw)}</div></div></div>`).join('')}</article>`;
+}
+
 function holdingCard(a) {
   const inst = INST[a.institution] || a.institution, ps = a.positions, m = ps.map(atTodayFx);
   const cost = sum(m, 'cost'), pnl = sum(m, 'pnl'), rest = a.total_krw == null ? null : a.total_krw - sum(ps, 'value_krw');
@@ -1120,10 +1196,10 @@ function holdingCard(a) {
   const row = (name, meta, value, sub = '') => `<div class="pos-row"><div class="pos-grow"><div class="pos-name">${name}</div><div class="pos-meta">${meta}</div></div>
     <div class="pos-right"><div class="pos-val num">${value}</div>${sub}</div></div>`;
   return `<article class="card">
-    <div class="hd-top"><h2>${esc(a.name)}</h2><span class="tag-muted">${esc(inst)}${a.source === 'live' ? '' : ' · 최근 평가액'}</span></div>
+    <div class="hd-top"><h2>${esc(a.name)}</h2><span class="tag-muted">${a.name === inst ? '' : esc(inst)}</span></div>
     <div class="hd-hero"><span class="v num">${won(a.total_krw)}</span>${ps.length ? `<span class="hd-chip ${tone(pnl)} num"${foreign ? ' title="환율 변동 제외"' : ''}>${apct(cost ? pnl / cost : null)}</span>` : ''}</div>
     ${ps.length ? `<div class="hd-sub">평가손익${foreign ? '(환율 변동 제외)' : ''} <b class="${tone(pnl)} num">${won(pnl, true)}</b> · 매입 <span class="num">${won(cost)}</span></div>` : ''}
-    ${foreign ? `<p class="hint">달러 종목 손익은 지금 환율로 환산해 환차손익이 빠져 있어요.${fx ? ` 산 날 환율로 계산하면 <b class="${tone(fxPnl)} num">${won(fxPnl, true)}</b> (${apct(fxCost ? fxPnl / fxCost : null)})이에요.` : ''}</p>` : ''}${why}
+    ${fx ? `<div class="hd-sub">산 날 환율로 계산하면(환율 포함) <b class="${tone(fxPnl)} num">${won(fxPnl, true)}</b> (${apct(fxCost ? fxPnl / fxCost : null)})</div>` : ''}${why}
     ${a.source === 'live' ? ps.map((p, i) => row(
         `<span>${esc(p.name)}</span>${p.annual_div_krw > 0 ? `<span class="yield-tag">배당 ${pct(p.div_yield, false)}</span>` : ''}`,
         `${esc(p.symbol)} · ${qty(p.quantity)}주 · ${native(p.price, p.currency)}`, won(p.value_krw),
@@ -1228,7 +1304,7 @@ function cmpLines(c, p) {
 function renderCompare() {
   const box = $('#cmp-card');
   if (!box) return;
-  const c = state.compare, head = '<h2>다른 종목과 비교</h2>';
+  const c = state.compare, head = '';  // the fold's summary names the card
   if (!c) { box.innerHTML = head + '<p class="hint">시세를 불러오는 중… (하루의 첫 조회는 1분쯤 걸려요)</p>'; loadCompare(); return; }
   const errs = Object.entries(c.errors || {}).map(([k, v]) => `${esc(k)} (${esc(v)})`).join(', ');
   if (c.error || !c.dates?.length) {
@@ -1816,7 +1892,8 @@ function renderFireForm() {
   const p = state.fire.plan, h = state.holdings;
   const matches = [...new Set((h?.accounts || []).flatMap(a => (a.positions || []).map(x => x.symbol)))]
     .map(s => `<option value="${esc(s)}">`).concat((h?.accounts || []).map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`));
-  $('#f-fire').innerHTML = `<h2>내 계획</h2>
+  $('#fire-plan').open ||= p.age == null;  // the form waits in a fold once there is a plan to show
+  $('#f-fire').innerHTML = `<h2 style="margin-top:16px">내 계획</h2>
     <div class="row2">${fireField('age')}${fireField('fire_age')}</div>
     <div class="row2">${fireField('monthly')}${fireField('end_age')}</div>
     <div class="row2"><label>목표 방식<select data-k="goal">${fireOpts(FIRE_GOALS, p.goal)}</select></label>
@@ -1927,7 +2004,7 @@ function renderFire() {
       <p class="hint">${FIRE_SCEN.find(([d]) => d === shift)[2]} 금액은 모두 현재 가치예요.</p>
     </div>
     <div class="card"><div class="card-head"><h2>매달 사는 금액</h2><span class="tag-muted num" id="fire-total">월 ${won(nowMonth)}</span></div>
-      <p class="hint">막대를 끌면 위 금액이 바로 바뀌고, 손을 떼면 아래도 다시 계산해요. 바꾼 금액은 저장을 눌러야 남아요.</p>
+      <p class="hint">막대를 끌어 금액을 바꿔 보세요. 계산은 바로 바뀌고, 계획 수정에서 저장해야 남아요.</p>
       ${p.items.map((it, i) => it.unit === 'none' || it.kind === 'pension' || (it.unit === 'shares_week' && !base[i].price) ? '' : fireSlider(it, i, r.perMonth[i], sMax)).join('')}
     </div>
     ${met ? `<div class="card"><h2>지금 계획으로 충분해요</h2><ul class="list">
@@ -1936,7 +2013,8 @@ function renderFire() {
         ${r.age != null ? `<li><span>목표에 닿는 가장 이른 FIRE</span><b class="num">${r.age}세</b></li>` : ''}
         <li><span>지금 월 적립</span><b class="num">${won(nowMonth)}</b></li></ul></div>`
     : `<div class="card"><h2>목표에 닿는 방법 (하나만 하면 돼요)</h2>
-        <div class="fire-opt"><b>${x == null ? '적립을 늘려서는 어려워요' : `매달 ${won(x)} 더 넣기`}</b><span class="meta">${x == null ? '매달 1억원을 더 넣어도 닿지 않아요.' : `지금 월 ${won(nowMonth)} → ${won(nowMonth + x)}. ${weighted ? '입력한 비중' : '지금 매수 비율'}대로 나누면:<br>${split.join('<br>')}`}</span></div>
+        <div class="fire-opt"><b>${x == null ? '적립을 늘려서는 어려워요' : `매달 ${won(x)} 더 넣기`}</b><span class="meta">${x == null ? '매달 1억원을 더 넣어도 닿지 않아요.' : `지금 월 ${won(nowMonth)} → ${won(nowMonth + x)}`}</span>
+          ${x == null ? '' : `<details class="fold"><summary>${weighted ? '입력한 비중' : '지금 매수 비율'}대로 나누면</summary><p class="hint">${split.join('<br>')}</p></details>`}</div>
         <div class="fire-opt"><b>${r.age != null ? `FIRE를 ${r.age}세로 늦추기` : 'FIRE를 늦추기'}</b><span class="meta">${r.age != null ? '지금 계획 그대로 두고 은퇴만 늦춰요.' : '80세 전에는 지금 계획으로 닿지 않아요.'}</span></div>
         <div class="fire-opt"><b>목표를 월 ${won(cap)}로 낮추기</b><span class="meta">${F}세 FIRE와 지금 계획 그대로요.</span></div>
       </div>`}

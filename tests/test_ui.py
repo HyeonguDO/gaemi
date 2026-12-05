@@ -48,7 +48,7 @@ def test_head_tags_for_access_and_cdn():
     assert re.search(r'<link rel="manifest"[^>]*crossorigin="use-credentials"', INDEX)  # else no Access cookie is sent
     assert re.search(r'<script src="https://cdn\.jsdelivr\.net/[^"]+" crossorigin="anonymous">', INDEX)  # cors: real status
     assert re.search(r'<link rel="stylesheet" href="https://cdn\.jsdelivr\.net/[^"]+pretendard[^"]*\.css">', INDEX)
-    for cid in ("c-series", "c-years", "c-divs"):
+    for cid in ("c-series", "c-years"):
         assert re.search(rf'<canvas id="{cid}" role="img" aria-label="[^"]+"', INDEX)
 
 
@@ -282,7 +282,7 @@ addEventListener('load', async () => {
       paid: html.includes('산 날 환율로 계산하면'), fx_included: html.includes('환율 변동 포함'),
       fx_excluded: html.match(/평가손익\(환율 변동 제외\)/g)?.length ?? 0 };
   });
-  await step('divs', async () => {  // 배당 tab: the period's totals, a month's pie, won and the dollars actually paid
+  await step('divs', async () => {  // 배당 tab: the period's totals, the latest month's assets, ‹ ›, won and the dollars paid
     state.summary = { ...S, dividend_rows: [
       { month: '2026-08', name: 'JEPQ', krw: 85000, usd: 60, gross_krw: 100000, gross_usd: 70.6, flat: false },
       { month: '2026-09', name: 'JEPQ', krw: 85000, usd: 61, gross_krw: 100000, gross_usd: 71.8, flat: false },
@@ -290,9 +290,10 @@ addEventListener('load', async () => {
       { month: '2026-09', name: '퇴직연금', krw: 20000, usd: 14.3, gross_krw: 20000, gross_usd: 14.3, flat: true },
       { month: '2026-09', name: '세금 정산', krw: -2000, usd: -1.4, gross_krw: 0, gross_usd: 0, flat: false }] };
     show('divs');
-    const krw = $('#dv-body').innerText;
-    state.dvMonth = '2026-09'; renderDivPie();
-    const month = $('#dv-pie-card').innerText;
+    const krw = $('#dv-body').innerText, notes = $('#dv-body details').textContent;
+    const month = [$('#dv-month').textContent, $('#dv-break').innerText, $('[data-dvstep="1"]').disabled];
+    $('[data-dvstep="-1"]').click();
+    const prev = [$('#dv-month').textContent, $('#dv-break').innerText];
     view.usd = view.gross = true; renderDivs();
     const usd = $('#dv-body').innerText;
     view.usd = view.gross = false;
@@ -300,7 +301,7 @@ addEventListener('load', async () => {
     const all = $('#dv-body').innerText;
     state.summary = S; show('home');
     const ticks = [short(2e7, 1, []), short(2e7, 0, []), won(1e4, 3, [])];  // as Chart.js calls a tick callback: (value, index, ticks)
-    return { krw, month, usd, all, ticks };
+    return { krw, notes, month, prev, usd, all, ticks };
   });
   await step('review_usd', async () => { view.usd = true; await loadReview(); const i = $('#rv-list input'); view.usd = false; return [i.disabled, i.getAttribute('aria-label')]; });
   await step('review_won', async () => { await loadReview(); const i = $('#rv-list input'); return [i.disabled, i.getAttribute('aria-label'), getComputedStyle(i).fontSize, getComputedStyle($('#rv-list select')).fontSize]; });
@@ -446,12 +447,14 @@ def test_holdings_show_pnl_at_todays_fx_and_kis_fx_inclusive_under_it(ui):
 @needs_chrome
 def test_dividend_tab_totals_a_months_pie_and_the_dollars_paid(ui):
     r = ui["divs"]
-    assert "20만 3,000원" in r["krw"] and "23만 7,647원" in r["krw"] and "원천징수 14.6%" in r["krw"]  # after, before, the tax
-    assert "세전과 세후를 같게" in r["krw"]  # a row with no tax record says how it was counted
-    assert "2026년 9월 종목별" in r["month"] and "70.8%" in r["month"]  # 85,000 of the month's 120,000
-    assert "세금 정산 −2,000원" in r["month"]  # tax re-withheld: no slice, named under the pie
-    assert "$144.9" in r["usd"] and "$169.6" in r["usd"] and "실제로 받은 달러" in r["usd"]  # the rows' own dollars, not won/rate
-    assert "2개월 중 2개월" in r["all"]  # 전체 starts at the first dividend month
+    assert "20만 3,000원" in r["krw"] and "23만 7,647원" in r["krw"] and "3만 4,647원(14.6%)" in r["krw"]  # after, before, the tax
+    assert "세전과 세후를 같게" in r["notes"] and "세금 정산" in r["notes"]  # folded away, not in the way
+    assert r["month"][0] == "9월" and "70.8%" in r["month"][1] and "12만원" in r["month"][1]  # the latest month: 85,000 of 120,000
+    assert r["month"][2]  # › stops at the period's last month
+    assert "세금 정산 −2,000원" in r["month"][1]  # tax re-withheld: no slice, named under the list
+    assert r["prev"][0] == "8월" and "100.0%" in r["prev"][1] and "8.5만원" in r["prev"][1]  # ‹ steps back a month
+    assert "$144.9" in r["usd"] and "$169.6" in r["usd"]  # the rows' own dollars, not won at today's rate
+    assert "10만 1,500원" in r["all"]  # 전체 starts at the first dividend month: 203,000 over 2 months
     assert r["ticks"] == ["2,000만", "2,000만", "+1만원"]  # a tick's index is never taken for a dollar rate ($20M on the home charts)
 
 
